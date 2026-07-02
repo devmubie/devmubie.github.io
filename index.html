@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>react_readiness — getting ready for React &amp; Next.js</title>
+<style>
+  :root{
+    --bg:            #0a0e14;
+    --bg-raised:     #0e131b;
+    --panel:         #10161f;
+    --panel-border:  #1e2a38;
+    --hairline:      #182230;
+    --text:          #c7d1db;
+    --text-dim:      #6b7a8d;
+    --text-faint:    #445164;
+    --blue:          #6fb3e0;
+    --blue-bright:   #8fd3ff;
+    --orange:        #e0a05e;
+    --green:         #7fbf8f;
+    --red:           #d97f7f;
+    --purple:        #b39ddb;
+    --amber:         #e0c458;
+    --mono: "SFMono-Regular", "JetBrains Mono", "Fira Code", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html{ background:var(--bg); }
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ============ background texture ============ */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+    z-index:0;
+  }
+
+  a{ color:var(--blue-bright); }
+
+  /* ============ intro / boot screen ============ */
+  .boot{
+    max-width:900px;
+    margin:0 auto;
+    padding:64px 32px 40px;
+    position:relative;
+    z-index:1;
+  }
+  .boot-bar{
+    display:flex;
+    gap:18px;
+    flex-wrap:wrap;
+    font-size:12px;
+    letter-spacing:.06em;
+    color:var(--text-faint);
+    text-transform:uppercase;
+    margin-bottom:36px;
+    padding-bottom:18px;
+    border-bottom:1px solid var(--hairline);
+  }
+  .boot-bar span{ color:var(--text-dim); }
+  .boot-window{
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:8px;
+    overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,.4);
+  }
+  .boot-titlebar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 14px;
+    background:var(--bg-raised);
+    border-bottom:1px solid var(--panel-border);
+    font-size:12px;
+    color:var(--text-faint);
+  }
+  .dot{ width:10px; height:10px; border-radius:50%; display:inline-block; }
+  .dot.r{ background:#e2685f; }
+  .dot.y{ background:#e0b95e; }
+  .dot.g{ background:#5ec27a; }
+  .boot-title-text{ margin-left:8px; }
+  .boot-body{ padding:28px 28px 32px; }
+  .prompt-line{ color:var(--text-dim); }
+  .prompt-line .user{ color:var(--green); }
+  .prompt-line .path{ color:var(--blue); }
+  .prompt-line .cmd{ color:var(--text); }
+  .boot-output{ margin:14px 0 22px; color:var(--text-dim); }
+  .filename{
+    color:var(--amber);
+    font-size:14px;
+    margin-top:2px;
+  }
+  .tagline{
+    color:var(--text);
+    font-size:18px;
+    margin:18px 0 26px;
+    line-height:1.55;
+  }
+  .tagline .accent{ color:var(--blue-bright); }
+
+  .toc-cmd{ color:var(--text-dim); margin-bottom:14px; }
+  .toc-cmd .cmd{ color:var(--text); }
+  .toc{
+    list-style:none;
+    margin:0 0 6px;
+    padding:0;
+    columns:1;
+  }
+  .toc li{
+    display:flex;
+    gap:12px;
+    padding:5px 0;
+    font-size:14px;
+  }
+  .toc .num{ color:var(--blue); width:24px; flex-shrink:0; }
+  .toc .label{ color:var(--text); }
+  .toc a{ text-decoration:none; color:inherit; display:flex; gap:12px; width:100%; }
+  .toc a:hover .label{ color:var(--blue-bright); }
+  .toc a:hover .num{ color:var(--blue-bright); }
+
+  /* ============ page shell ============ */
+  .page{
+    position:relative;
+    z-index:1;
+    min-height:100vh;
+    padding:56px 32px 80px;
+    border-top:1px solid var(--hairline);
+  }
+  .page-inner{
+    max-width:900px;
+    margin:0 auto;
+  }
+
+  .page-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    padding-bottom:16px;
+    margin-bottom:36px;
+    border-bottom:1px solid var(--hairline);
+  }
+  .page-header .site{ color:var(--text-dim); }
+  .page-header .modnum{ color:var(--text-faint); }
+
+  .module-badge{
+    display:inline-block;
+    font-size:11px;
+    letter-spacing:.1em;
+    color:var(--blue-bright);
+    background:rgba(111,179,224,.08);
+    border:1px solid rgba(111,179,224,.28);
+    padding:4px 12px;
+    border-radius:4px;
+    margin-bottom:18px;
+  }
+
+  h1.module-title{
+    font-family:var(--sans);
+    font-size:34px;
+    font-weight:650;
+    color:#eef3f8;
+    margin:0 0 10px;
+    letter-spacing:-.01em;
+  }
+
+  .module-sub{
+    color:var(--text-dim);
+    font-size:15.5px;
+    margin:0 0 42px;
+    max-width:640px;
+  }
+
+  h2.section-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:.07em;
+    text-transform:uppercase;
+    color:var(--orange);
+    margin:44px 0 18px;
+  }
+  h2.section-head::before{ content:"#"; color:var(--text-faint); }
+  .section-head:first-of-type{ margin-top:0; }
+
+  p{ color:var(--text); margin:0 0 14px; }
+  p.lead{ color:var(--text-dim); }
+
+  /* code blocks */
+  pre{
+    background:#080b10;
+    border:1px solid var(--panel-border);
+    border-left:3px solid var(--blue);
+    border-radius:6px;
+    padding:18px 20px;
+    overflow-x:auto;
+    font-size:13.5px;
+    line-height:1.7;
+    margin:0 0 22px;
+    color:#dbe4ee;
+  }
+  pre code{ font-family:var(--mono); }
+  .tok-kw{ color:#e0a05e; }
+  .tok-str{ color:#8fbf8f; }
+  .tok-com{ color:#5a6779; font-style:italic; }
+  .tok-fn{ color:#8fd3ff; }
+  .tok-num{ color:#b39ddb; }
+  .tok-tag{ color:#e0a05e; }
+  .tok-attr{ color:#8fd3ff; }
+  .tok-punc{ color:#6b7a8d; }
+
+  code.inline{
+    font-family:var(--mono);
+    background:#151d28;
+    border:1px solid var(--panel-border);
+    color:var(--orange);
+    padding:1.5px 6px;
+    border-radius:4px;
+    font-size:.88em;
+    white-space:nowrap;
+  }
+
+  /* callout boxes */
+  .box{
+    border:1px solid var(--panel-border);
+    background:var(--panel);
+    border-radius:6px;
+    padding:16px 20px;
+    margin:0 0 22px;
+  }
+  .box-label{
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-bottom:8px;
+    display:flex;
+    align-items:center;
+    gap:7px;
+  }
+  .box-label::before{ content:"●"; font-size:8px; }
+  .box p:last-child{ margin-bottom:0; }
+
+  .box.info{ border-left:3px solid var(--blue); }
+  .box.info .box-label{ color:var(--blue-bright); }
+
+  .box.warn{ border-left:3px solid var(--amber); }
+  .box.warn .box-label{ color:var(--amber); }
+
+  .box.good{ border-left:3px solid var(--green); }
+  .box.good .box-label{ color:var(--green); }
+
+  .box.note{ border-left:3px solid var(--purple); }
+  .box.note .box-label{ color:var(--purple); }
+
+  .box.pitfall{ border-left:3px solid var(--red); margin-bottom:14px; }
+  .box.pitfall .box-label{ color:var(--red); }
+
+  /* bullet lists using > */
+  ul.arrow-list{ list-style:none; margin:0 0 22px; padding:0; }
+  ul.arrow-list li{
+    position:relative;
+    padding-left:22px;
+    margin-bottom:9px;
+    color:var(--text);
+  }
+  ul.arrow-list li::before{
+    content:">";
+    position:absolute; left:0;
+    color:var(--blue);
+  }
+  ul.arrow-list li strong{ color:#eef3f8; }
+
+  /* tables */
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin:0 0 22px;
+    font-size:14px;
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:6px;
+    overflow:hidden;
+  }
+  thead th{
+    text-align:left;
+    font-size:11px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--blue-bright);
+    background:var(--bg-raised);
+    padding:11px 16px;
+    border-bottom:1px solid var(--panel-border);
+  }
+  tbody td{
+    padding:12px 16px;
+    border-bottom:1px solid var(--hairline);
+    color:var(--text-dim);
+    vertical-align:top;
+  }
+  tbody tr:last-child td{ border-bottom:none; }
+  tbody td code.inline{ white-space:normal; }
+
+  /* two-column grid */
+  .grid-2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+  }
+  @media (max-width:720px){
+    .grid-2{ grid-template-columns:1fr; }
+  }
+
+  /* step flow (git module) */
+  .flow{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px;
+    margin-bottom:22px;
+    color:var(--text-dim);
+    font-size:14px;
+  }
+  .flow .step-num{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:20px; height:20px;
+    border-radius:50%;
+    background:var(--blue);
+    color:#08101a;
+    font-size:11px;
+    font-weight:700;
+    flex-shrink:0;
+  }
+  .flow .sep{ color:var(--text-faint); }
+
+  /* checklist page */
+  .checklist-cols{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:0 48px;
+  }
+  @media (max-width:720px){ .checklist-cols{ grid-template-columns:1fr; } }
+  .check-group h3{
+    font-family:var(--sans);
+    font-size:14px;
+    color:var(--blue-bright);
+    letter-spacing:.02em;
+    margin:26px 0 12px;
+    text-transform:none;
+  }
+  .check-group:first-child h3{ margin-top:0; }
+  .check-item{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    padding:6px 0;
+    color:var(--text);
+    font-size:14px;
+  }
+  .check-box{
+    flex-shrink:0;
+    width:16px; height:16px;
+    border:1px solid var(--text-faint);
+    border-radius:3px;
+    margin-top:2px;
+  }
+
+  .path-steps{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    align-items:center;
+    margin:20px 0 28px;
+  }
+  .path-step{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--panel);
+    border:1px solid var(--panel-border);
+    border-radius:6px;
+    padding:10px 14px;
+    font-size:13.5px;
+    color:var(--text);
+  }
+  .path-step .step-num{ background:var(--orange); }
+  .path-arrow{ color:var(--text-faint); }
+
+  .final-terminal{
+    margin-top:36px;
+    padding-top:22px;
+    border-top:1px solid var(--hairline);
+    color:var(--text-dim);
+  }
+  .final-terminal .out{ color:var(--green); }
+
+  /* page footer (mimics doc footer bar) */
+  .page-footer{
+    max-width:900px;
+    margin:56px auto 0;
+    padding-top:16px;
+    border-top:1px solid var(--hairline);
+    display:flex;
+    justify-content:space-between;
+    font-size:11px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+  }
+
+  /* nav dots (fixed) */
+  .railnav{
+    position:fixed;
+    right:22px;
+    top:50%;
+    transform:translateY(-50%);
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    z-index:5;
+  }
+  .railnav a{
+    width:7px; height:7px;
+    border-radius:50%;
+    background:var(--panel-border);
+    display:block;
+    transition:background .15s, transform .15s;
+  }
+  .railnav a:hover, .railnav a.active{
+    background:var(--blue-bright);
+    transform:scale(1.4);
+  }
+  @media (max-width:920px){ .railnav{ display:none; } }
+
+  ::selection{ background:rgba(111,179,224,.3); color:#fff; }
+
+  @media (max-width:640px){
+    .boot{ padding:40px 18px 24px; }
+    .page{ padding:40px 18px 60px; }
+    h1.module-title{ font-size:26px; }
+    .page-footer{ flex-direction:column; gap:4px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="railnav" id="railnav" aria-hidden="true"></nav>
+
+<!-- ============ BOOT / COVER ============ -->
+<header class="boot">
+  <div class="boot-bar">
+    <span>JavaScript</span><span>HTML/CSS</span><span>Node &amp; npm</span><span>Git</span><span>React</span><span>Next.js</span>
+  </div>
+
+  <div class="boot-window">
+    <div class="boot-titlebar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="boot-title-text">bash — 80×24</span>
+    </div>
+    <div class="boot-body">
+      <div class="prompt-line"><span class="user">visitor@localhost</span> <span class="path">~</span> % whoami</div>
+      <div class="boot-output">someone who wants to learn React &amp; Next.js — starting from zero</div>
+
+      <div class="filename">react_readiness.html</div>
+      <p class="tagline">A complete, self-contained path from <span class="accent">"never written a line of code"</span> to <span class="accent">"ready to open a React or Next.js tutorial and actually understand it."</span></p>
+      <p class="tagline" style="font-size:15px;color:var(--text-dim);margin-top:-14px;">No prior knowledge assumed. Every term is defined the first time it's used. Read it top to bottom, in order — each module deliberately builds on the last.</p>
+
+      <div class="toc-cmd"><span class="user">visitor@localhost</span> <span class="path">~</span> % <span class="cmd">cat contents.md</span></div>
+      <ol class="toc">
+        <li><a href="#m00"><span class="num">00</span><span class="label">How to use this guide</span></a></li>
+        <li><a href="#m01"><span class="num">01</span><span class="label">How the web actually works</span></a></li>
+        <li><a href="#m02"><span class="num">02</span><span class="label">JavaScript fundamentals</span></a></li>
+        <li><a href="#m03"><span class="num">03</span><span class="label">ES6+ syntax React assumes you know</span></a></li>
+        <li><a href="#m04"><span class="num">04</span><span class="label">Arrays, objects &amp; async in depth</span></a></li>
+        <li><a href="#m05"><span class="num">05</span><span class="label">The DOM &amp; why React exists</span></a></li>
+        <li><a href="#m06"><span class="num">06</span><span class="label">HTML you need</span></a></li>
+        <li><a href="#m07"><span class="num">07</span><span class="label">CSS you need</span></a></li>
+        <li><a href="#m08"><span class="num">08</span><span class="label">Node.js, npm &amp; the terminal</span></a></li>
+        <li><a href="#m08b"><span class="num">08b</span><span class="label">Your first local dev environment</span></a></li>
+        <li><a href="#m09"><span class="num">09</span><span class="label">Git &amp; GitHub basics</span></a></li>
+        <li><a href="#m10"><span class="num">10</span><span class="label">JSX — a preview</span></a></li>
+        <li><a href="#m11"><span class="num">11</span><span class="label">Components, props &amp; state — a preview</span></a></li>
+        <li><a href="#m11b"><span class="num">11b</span><span class="label">Events, hooks &amp; effects — a preview</span></a></li>
+        <li><a href="#m12"><span class="num">12</span><span class="label">Common beginner pitfalls</span></a></li>
+        <li><a href="#m12b"><span class="num">12b</span><span class="label">How to read an error message</span></a></li>
+        <li><a href="#m13"><span class="num">13</span><span class="label">Glossary — every term, in one place</span></a></li>
+        <li><a href="#m14"><span class="num">14</span><span class="label">Readiness checklist &amp; where to go next</span></a></li>
+      </ol>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MODULE 00 ============ -->
+<section class="page" id="m00">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 00</span></div>
+
+    <span class="module-badge">MODULE 00</span>
+    <h1 class="module-title">How To Use This Guide</h1>
+    <p class="module-sub">Two minutes here will save you hours later. Read this before anything else.</p>
+
+    <h2 class="section-head">Who this is for</h2>
+    <div class="box info">
+      <div class="box-label">You are the target reader if</div>
+      <p>You've never written code before, or you've dabbled but nothing stuck, and you want to learn React and/or Next.js — two of the most popular tools for building modern websites and web apps. This guide assumes zero prior knowledge. It does not assume you know what a "function" is, what a terminal is, or what "JavaScript" even means. Every one of those gets explained before it's used.</p>
+    </div>
+
+    <h2 class="section-head">Why this exists — the problem with jumping straight into React</h2>
+    <p>Most React tutorials are written for people who already know JavaScript, HTML, CSS, and basic developer tools. They'll casually write something like <code class="inline">const [count, setCount] = useState(0)</code> and move on, assuming you already know what square brackets mean in that context, what "state" is, and what "hook" means. If you don't, you don't fail because React is hard — you fail because you're missing pieces the tutorial never explained. This guide exists to hand you every one of those pieces first, in order, so that by the time you open a real React tutorial, its syntax feels familiar instead of foreign.</p>
+
+    <h2 class="section-head">How the modules build on each other</h2>
+    <p>This is not a list of unrelated topics — it's a single staircase. Module 02 teaches JavaScript basics. Module 03 teaches newer JavaScript syntax that depends on Module 02. Module 04 goes deeper into arrays and objects, which depends on both. By the time you reach Module 10 (JSX) and Module 11 (components), you'll recognize almost every piece of syntax because you met it earlier, in isolation, with no other new ideas competing for your attention.</p>
+    <div class="box note">
+      <div class="box-label">Learning tip</div>
+      <p>Don't skip ahead even if a module "looks easy." The value isn't just in the individual facts — it's in seeing the same patterns (destructuring, arrow functions, the spread operator) repeated across five different contexts until they feel automatic.</p>
+    </div>
+
+    <h2 class="section-head">What "self-explanatory" means in this guide</h2>
+    <ul class="arrow-list">
+      <li>Every code block has comments (the greyed-out <code class="inline">// text</code>) explaining what each line does — read those, they're not optional decoration.</li>
+      <li><span class="box-label" style="display:inline;text-transform:none;letter-spacing:normal;">Definition</span> boxes give you a plain-English meaning the first time a term appears.</li>
+      <li><span class="box-label" style="display:inline;text-transform:none;letter-spacing:normal;">Watch out</span> boxes flag the exact mistakes beginners make, before you make them.</li>
+      <li><span class="box-label" style="display:inline;text-transform:none;letter-spacing:normal;">Good enough for now</span> boxes tell you explicitly when to stop worrying about a topic and move on — you are never expected to master everything on first read.</li>
+      <li>Module 13 is a full glossary. If you forget what a word means, it's there — you never have to leave this document.</li>
+    </ul>
+
+    <h2 class="section-head">How much time this takes</h2>
+    <table>
+      <thead><tr><th>Pace</th><th>What it looks like</th></tr></thead>
+      <tbody>
+        <tr><td>Skim (1–2 hrs)</td><td>Read every module once, don't type any code. You'll recognize terms later, but they won't feel automatic yet.</td></tr>
+        <tr><td>Recommended (4–8 hrs, spread over several days)</td><td>Read each module, then actually type the code examples into a scratch file or an online editor and run them. Typing beats reading for retention every time.</td></tr>
+        <tr><td>Thorough (1–2 weeks)</td><td>Same as above, plus completing the "path steps" in Module 14 — installing tools and building one tiny project before opening a full React tutorial.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="box good">
+      <div class="box-label">Before you continue</div>
+      <p>You don't need to install anything to read Modules 01–07. If you want to type along, any web browser has a built-in tool called the "console" (right-click a page → Inspect → Console tab) where you can type plain JavaScript and press Enter to run it immediately — no setup required.</p>
+    </div>
+
+    <div class="page-footer"><span>00 · how to use this guide</span><span>page 1 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 01 ============ -->
+<section class="page" id="m01">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 01</span></div>
+
+    <span class="module-badge">MODULE 01</span>
+    <h1 class="module-title">How The Web Actually Works</h1>
+    <p class="module-sub">You don't need a networking degree — just this mental model.</p>
+
+    <h2 class="section-head">The three languages of the web, in one sentence each</h2>
+    <p>Before the request/response loop makes sense, you need to know what's actually being sent. Every website is built from three technologies, each with one job:</p>
+    <table>
+      <thead><tr><th>Technology</th><th>Its one job</th></tr></thead>
+      <tbody>
+        <tr><td><strong>HTML</strong></td><td>Defines the <em>structure</em> and content — headings, paragraphs, buttons, images. The skeleton.</td></tr>
+        <tr><td><strong>CSS</strong></td><td>Defines the <em>appearance</em> — colors, spacing, fonts, layout. The skin and clothes.</td></tr>
+        <tr><td><strong>JavaScript</strong></td><td>Defines the <em>behavior</em> — what happens when you click, type, or scroll. The muscles and nervous system.</td></tr>
+      </tbody>
+    </table>
+    <p>React is a tool for writing JavaScript that generates HTML. Everything downstream of this guide is really just "more sophisticated ways to write JavaScript." Keep that anchor in mind whenever something feels unfamiliar.</p>
+
+    <h2 class="section-head">The request/response loop</h2>
+    <div class="box info">
+      <div class="box-label">Mental model</div>
+      <p>Your browser asks a server for a file. The server sends back HTML, CSS, and JavaScript. The browser reads it and paints the page. Every click, link, or form submission can repeat this loop.</p>
+    </div>
+    <pre><code><span class="tok-com">// simplified request/response</span>
+browser  <span class="tok-punc">--&gt;</span>  <span class="tok-str">"GET /index.html"</span>  <span class="tok-punc">--&gt;</span>  server
+browser  <span class="tok-punc">&lt;--</span>  HTML + CSS + JS        <span class="tok-punc">&lt;--</span>  server</code></pre>
+    <p>A "server" here is just another computer, usually running somewhere in a data center, whose job is to sit and wait for requests and answer them. When you type a website's address into your browser, you're really asking a specific server, "please send me your files."</p>
+
+    <h2 class="section-head">What happens when a page "loads" — step by step</h2>
+    <ul class="arrow-list">
+      <li>The browser downloads an HTML file first — this always happens first, no exceptions.</li>
+      <li>While reading it top to bottom, it finds <code class="inline">&lt;link&gt;</code> tags (for CSS) and <code class="inline">&lt;script&gt;</code> tags (for JavaScript) and downloads those files too, in the order it finds them.</li>
+      <li>CSS is applied to style elements — colors and layout appear.</li>
+      <li>JavaScript runs and can change the page — add elements, respond to clicks, fetch more data.</li>
+      <li>The result is what you see on screen — called the <strong>rendered page</strong>.</li>
+    </ul>
+    <div class="box note">
+      <div class="box-label">Why this order matters later</div>
+      <p>Because JavaScript runs <em>after</em> HTML and CSS are already loaded, JavaScript can reach in and rearrange what's already there. That's the entire premise React is built on — you'll see this again in Module 05.</p>
+    </div>
+
+    <h2 class="section-head">Static vs. dynamic pages</h2>
+    <table>
+      <thead><tr><th>Static site</th><th>Dynamic / interactive app</th></tr></thead>
+      <tbody><tr>
+        <td>Server sends a fixed HTML file. Nothing changes without a full reload. Think of an old-school brochure website.</td>
+        <td>JavaScript rewrites parts of the page after it loads — no reload needed. Think of Gmail, or any app where clicking things feels instant. This is what React does.</td>
+      </tr></tbody>
+    </table>
+
+    <h2 class="section-head">Client vs. server — a distinction you'll hear constantly</h2>
+    <ul class="arrow-list">
+      <li><strong>Client</strong> = the browser, running on the user's device (their laptop, their phone). "Client-side" means "runs in the browser, after the page is delivered."</li>
+      <li><strong>Server</strong> = a computer elsewhere that sends data/files when asked. "Server-side" means "runs before anything is sent to the browser."</li>
+      <li>React traditionally runs mostly on the <strong>client</strong> — your browser downloads a JavaScript file and builds the page itself. Next.js can run code on <strong>both</strong> — some pages are built on the server before they even reach you, which can make them load faster. This distinction becomes important later, but you don't need to master it yet; just recognize the two words when you see them.</li>
+    </ul>
+
+    <h2 class="section-head">Where React and Next.js each fit into this picture</h2>
+    <div class="box note">
+      <div class="box-label">Preview — explained fully in later modules</div>
+      <p><strong>React</strong> is a JavaScript library for building the "behavior" and structure layer — it lets you describe UI as reusable pieces called components (Module 11) instead of hand-writing every HTML change yourself. <strong>Next.js</strong> is a framework built on top of React that adds extra capabilities: automatic page routing, the ability to run some code on the server, and performance optimizations. Think of React as the engine and Next.js as the car built around it.</p>
+    </div>
+
+    <div class="box good">
+      <div class="box-label">Good enough for now</div>
+      <p>If you can explain "the browser asks, the server answers with HTML/CSS/JS, then JS can change the page after it loads" — you have enough here. Move on.</p>
+    </div>
+
+    <div class="page-footer"><span>01 · how the web works</span><span>page 2 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 02 ============ -->
+<section class="page" id="m02">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 02</span></div>
+
+    <span class="module-badge">MODULE 02</span>
+    <h1 class="module-title">JavaScript Fundamentals</h1>
+    <p class="module-sub">React is just JavaScript. If these feel shaky, spend time here first — everything else compounds on this. This is the longest module on purpose.</p>
+
+    <h2 class="section-head">What JavaScript actually is</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p>JavaScript is a programming language — a set of precise instructions a computer can follow. You write statements, the computer executes them top to bottom (mostly), and it can store values, make decisions, repeat actions, and respond to events like clicks. Every "concept" below is really just a different kind of instruction.</p>
+    </div>
+
+    <h2 class="section-head">Variables — boxes that hold values</h2>
+    <p>A variable is a named container for a value you want to use later. You create one with <code class="inline">let</code> or <code class="inline">const</code>, give it a name, and assign it a value with <code class="inline">=</code>.</p>
+    <pre><code><span class="tok-kw">let</span> count = <span class="tok-num">0</span>;        <span class="tok-com">// "let" means: this value CAN change later</span>
+count = <span class="tok-num">1</span>;              <span class="tok-com">// reassigning a "let" is allowed</span>
+
+<span class="tok-kw">const</span> name = <span class="tok-str">"Ada"</span>;    <span class="tok-com">// "const" means: this value can NEVER be reassigned</span>
+<span class="tok-com">// name = "Grace";     ← this line would cause an error</span>
+
+<span class="tok-com">// avoid "var" — an older keyword with confusing scope rules; you won't need it</span></code></pre>
+    <div class="box note">
+      <div class="box-label">Rule of thumb</div>
+      <p>Default to <code class="inline">const</code> for everything. Only use <code class="inline">let</code> when you know a value needs to change later (like a counter). This one habit prevents a huge number of beginner bugs, and it's exactly what React code does.</p>
+    </div>
+
+    <h2 class="section-head">Data types you'll use constantly</h2>
+    <p>Every value in JavaScript has a "type" — it determines what you can do with it. These six cover almost everything you'll touch in React:</p>
+    <div class="grid-2">
+      <pre><code><span class="tok-kw">const</span> age = <span class="tok-num">27</span>;        <span class="tok-com">// number</span>
+<span class="tok-kw">const</span> city = <span class="tok-str">"Lagos"</span>;  <span class="tok-com">// string (text)</span>
+<span class="tok-kw">const</span> active = <span class="tok-kw">true</span>; <span class="tok-com">// boolean (true/false)</span></code></pre>
+      <pre><code><span class="tok-kw">const</span> list = [<span class="tok-num">1</span>,<span class="tok-num">2</span>,<span class="tok-num">3</span>];   <span class="tok-com">// array — ordered list</span>
+<span class="tok-kw">const</span> user = {          <span class="tok-com">// object — named fields</span>
+  name: <span class="tok-str">"Ada"</span>, age: <span class="tok-num">27</span>
+};</code></pre>
+    </div>
+    <p>There's also <code class="inline">undefined</code> (a variable that exists but has no value yet) and <code class="inline">null</code> (a value that's deliberately "nothing"). You'll meet both again in Module 03's optional chaining section.</p>
+
+    <h2 class="section-head">Operators — the symbols that do work</h2>
+    <pre><code><span class="tok-num">5</span> + <span class="tok-num">3</span>        <span class="tok-com">// 8   — addition (also joins strings: "a" + "b" = "ab")</span>
+<span class="tok-num">5</span> - <span class="tok-num">3</span>        <span class="tok-com">// 2   — subtraction</span>
+<span class="tok-num">5</span> * <span class="tok-num">3</span>        <span class="tok-com">// 15  — multiplication</span>
+<span class="tok-num">5</span> / <span class="tok-num">3</span>        <span class="tok-com">// 1.67 — division</span>
+<span class="tok-num">5</span> % <span class="tok-num">3</span>        <span class="tok-com">// 2   — "modulo": the remainder after division</span>
+age &gt;= <span class="tok-num">18</span>     <span class="tok-com">// true/false — comparison, returns a boolean</span>
+age === <span class="tok-num">18</span>    <span class="tok-com">// true/false — "is exactly equal to"</span></code></pre>
+    <p>The <code class="inline">%</code> (modulo) operator is worth memorizing: <code class="inline">n % 2 === 0</code> is the standard way to check if a number is even, and you'll see it in the array examples in Module 04.</p>
+
+    <h2 class="section-head">Functions — reusable blocks of instructions</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p>A function is a named, reusable block of code that can accept inputs (called <strong>parameters</strong> or <strong>arguments</strong>) and produce an output (via <code class="inline">return</code>). You define it once, then "call" it as many times as you want. This idea — write once, reuse everywhere — is the entire point of components in React (Module 11).</p>
+    </div>
+    <pre><code><span class="tok-kw">function</span> <span class="tok-fn">greet</span>(name) {              <span class="tok-com">// declaration — most explicit form</span>
+  <span class="tok-kw">return</span> <span class="tok-str">`Hi, ${name}`</span>;
+}
+<span class="tok-fn">greet</span>(<span class="tok-str">"Ada"</span>);                       <span class="tok-com">// calling it → "Hi, Ada"</span>
+
+<span class="tok-kw">const</span> greet2 = <span class="tok-kw">function</span>(name) {     <span class="tok-com">// expression — stored in a variable</span>
+  <span class="tok-kw">return</span> <span class="tok-str">`Hi, ${name}`</span>;
+};
+
+<span class="tok-kw">const</span> greet3 = (name) =&gt; <span class="tok-str">`Hi, ${name}`</span>;     <span class="tok-com">// arrow function — you'll see this MOST in React</span></code></pre>
+    <p>All three do the exact same thing. Arrow functions (<code class="inline">=&gt;</code>) are just shorter syntax, and React code overwhelmingly prefers them. The rule for reading one: whatever is in the parentheses on the left goes in, whatever is after the arrow comes out.</p>
+
+    <h2 class="section-head">Conditionals — making decisions</h2>
+    <pre><code><span class="tok-kw">if</span> (age &gt;= <span class="tok-num">18</span>) {
+  console.log(<span class="tok-str">"adult"</span>);
+} <span class="tok-kw">else</span> {
+  console.log(<span class="tok-str">"minor"</span>);
+}
+<span class="tok-com">// console.log(...) prints a value — your main debugging tool</span></code></pre>
+    <p><code class="inline">console.log()</code> is worth calling out on its own: it prints whatever you put inside the parentheses to the browser's "console" (a panel developers keep open to see what their code is doing). You'll use it constantly to check "what value does this actually have right now?"</p>
+
+    <h2 class="section-head">Loops — repeating an action</h2>
+    <pre><code><span class="tok-kw">for</span> (<span class="tok-kw">const</span> item <span class="tok-kw">of</span> list) {
+  console.log(item);            <span class="tok-com">// runs once per item in the list</span>
+}
+<span class="tok-com">// React code usually prefers .map() instead of "for" loops — see Module 04</span></code></pre>
+    <p>A loop repeats a block of code once per item in a collection. You'll see traditional loops occasionally, but in React specifically, the array method <code class="inline">.map()</code> almost entirely replaces this pattern — flagged here so it doesn't surprise you later.</p>
+
+    <h2 class="section-head">Truthy/falsy — trips up beginners in React conditionals</h2>
+    <div class="box warn">
+      <div class="box-label">Watch out</div>
+      <p>Every value in JavaScript is either "truthy" or "falsy" when used in a condition. <code class="inline">0</code>, <code class="inline">""</code> (empty string), <code class="inline">null</code>, <code class="inline">undefined</code>, and <code class="inline">NaN</code> ("not a number") are all "falsy." Everything else, including <code class="inline">"0"</code> (the string) and <code class="inline">[]</code> (an empty array), is "truthy." React uses this constantly for <code class="inline">{condition && &lt;Thing /&gt;}</code> patterns — "if condition is truthy, show Thing."</p>
+    </div>
+
+    <h2 class="section-head">Comments — notes that the computer ignores</h2>
+    <pre><code><span class="tok-com">// this is a single-line comment</span>
+<span class="tok-com">/* this is a
+   multi-line comment */</span>
+<span class="tok-com">// comments are for humans — the computer skips them entirely</span></code></pre>
+
+    <div class="box good">
+      <div class="box-label">Good enough for now</div>
+      <p>You don't need to memorize every operator or write loops from scratch. If variables, functions, <code class="inline">if</code>/<code class="inline">else</code>, and truthy/falsy feel roughly familiar, that's enough to move forward — Module 03 builds directly on all of it.</p>
+    </div>
+
+    <div class="page-footer"><span>02 · javascript fundamentals</span><span>page 3 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 03 ============ -->
+<section class="page" id="m03">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 03</span></div>
+
+    <span class="module-badge">MODULE 03</span>
+    <h1 class="module-title">ES6+ Syntax React Assumes You Know</h1>
+    <p class="module-sub">"ES6" (also called ES2015) was a major update to JavaScript. Nearly every React tutorial uses its syntax without explaining it — this module closes that gap.</p>
+
+    <h2 class="section-head">Destructuring — you will see this on almost every line</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p>Destructuring is a shortcut for pulling values out of an object or array and storing each one in its own variable, in a single line, instead of accessing them one at a time.</p>
+    </div>
+    <pre><code><span class="tok-com">// the long way, without destructuring:</span>
+<span class="tok-kw">const</span> user = { name: <span class="tok-str">"Ada"</span>, age: <span class="tok-num">27</span> };
+<span class="tok-kw">const</span> name = user.name;
+<span class="tok-kw">const</span> age = user.age;
+
+<span class="tok-com">// the same result, with destructuring:</span>
+<span class="tok-kw">const</span> { name, age } = user;         <span class="tok-com">// pulls fields into variables of the same name</span>
+
+<span class="tok-kw">const</span> [first, second] = [<span class="tok-num">1</span>, <span class="tok-num">2</span>];  <span class="tok-com">// works on arrays too, by position</span>
+
+<span class="tok-com">// React components almost always destructure "props" like this:</span>
+<span class="tok-kw">function</span> <span class="tok-fn">Profile</span>({ name, age }) { <span class="tok-kw">return</span> <span class="tok-str">`${name}, ${age}`</span>; }
+<span class="tok-com">// reading this: "give me a function whose one argument is an object,
+// and immediately pull its name and age fields into local variables"</span></code></pre>
+    <div class="box note">
+      <div class="box-label">Why this matters so much for React</div>
+      <p>The very first line of almost every React component you'll ever see destructures its input. Recognizing <code class="inline">{ something }</code> in a function's parentheses as "unpack this object" — rather than "this is a code block" — is one of the single biggest unlocks for reading React comfortably.</p>
+    </div>
+
+    <h2 class="section-head">Spread &amp; rest ( <code class="inline">...</code> ) — the same three dots, two jobs</h2>
+    <p>The three-dot syntax means different things depending on where it's used. As <strong>spread</strong>, it expands (unpacks) an array or object into individual elements:</p>
+    <pre><code><span class="tok-kw">const</span> nums = [<span class="tok-num">1</span>,<span class="tok-num">2</span>,<span class="tok-num">3</span>];
+<span class="tok-kw">const</span> more = [...nums, <span class="tok-num">4</span>];        <span class="tok-com">// [1,2,3,4] — copies nums, then adds 4 to the copy</span>
+
+<span class="tok-kw">const</span> updated = { ...user, age: <span class="tok-num">28</span> }; <span class="tok-com">// copy every field from user, then override age</span>
+<span class="tok-com">// result: { name: "Ada", age: 28 } — original "user" object is untouched
+// this pattern is EVERYWHERE in React state updates (Module 11)</span></code></pre>
+    <p>As <strong>rest</strong>, the same three dots gather multiple leftover items into a single array — you'll see this less often early on, but it's worth recognizing: <code class="inline">function sum(...numbers) { }</code> collects every argument passed in into one array called <code class="inline">numbers</code>.</p>
+
+    <h2 class="section-head">Template literals — strings with variables built in</h2>
+    <pre><code><span class="tok-com">// the old way, string concatenation:</span>
+<span class="tok-kw">const</span> msg1 = <span class="tok-str">"Hello, "</span> + name + <span class="tok-str">"! You are "</span> + age + <span class="tok-str">"."</span>;
+
+<span class="tok-com">// the modern way, a template literal:</span>
+<span class="tok-kw">const</span> msg2 = <span class="tok-str">`Hello, ${name}! You are ${age}.`</span>;  <span class="tok-com">// backticks (`) + ${} to insert values</span></code></pre>
+    <p>Backticks (the key usually next to "1" on your keyboard, not a regular quote) let you write a string and drop live JavaScript values directly inside it using <code class="inline">${ }</code>. This is used constantly for building dynamic text.</p>
+
+    <h2 class="section-head">Ternary operator — React's favorite way to write inline "if"</h2>
+    <pre><code><span class="tok-com">// the long way, with if/else:</span>
+<span class="tok-kw">let</span> label;
+<span class="tok-kw">if</span> (age &gt;= <span class="tok-num">18</span>) { label = <span class="tok-str">"Adult"</span>; } <span class="tok-kw">else</span> { label = <span class="tok-str">"Minor"</span>; }
+
+<span class="tok-com">// the same result, as a one-line ternary:</span>
+<span class="tok-kw">const</span> label2 = age &gt;= <span class="tok-num">18</span> ? <span class="tok-str">"Adult"</span> : <span class="tok-str">"Minor"</span>;
+<span class="tok-com">// read it as: condition ? valueIfTrue : valueIfFalse
+// used constantly inside JSX, because JSX can't contain a full if/else statement</span></code></pre>
+
+    <h2 class="section-head">Optional chaining &amp; nullish coalescing — safety nets for missing data</h2>
+    <pre><code><span class="tok-com">// without optional chaining, this crashes if user.address doesn't exist:</span>
+<span class="tok-com">// const city = user.address.city;   ← throws an error if "address" is undefined</span>
+
+<span class="tok-kw">const</span> city = user?.address?.city;   <span class="tok-com">// "?." — won't crash, returns undefined instead</span>
+<span class="tok-kw">const</span> displayName = name ?? <span class="tok-str">"Guest"</span>; <span class="tok-com">// "??" — fallback ONLY if name is null/undefined
+// note: this differs from || because 0 and "" are valid values, not "missing" ones</span></code></pre>
+    <p>These two are defensive tools. Real-world data is often incomplete — a user might not have an address yet — and these prevent your whole app from crashing because one field was missing.</p>
+
+    <h2 class="section-head">Modules — import / export</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p>A "module" in this context just means a separate JavaScript file. <code class="inline">export</code> makes something in one file available to other files; <code class="inline">import</code> pulls it in. This is how large projects stay organized instead of being one giant file.</p>
+    </div>
+    <pre><code><span class="tok-com">// math.js — a file that defines and shares a function</span>
+<span class="tok-kw">export function</span> <span class="tok-fn">add</span>(a, b) { <span class="tok-kw">return</span> a + b; }
+<span class="tok-kw">export default</span> add;             <span class="tok-com">// "default" export — the file's main thing</span>
+
+<span class="tok-com">// app.js — a different file that uses it</span>
+<span class="tok-kw">import</span> add, { add <span class="tok-kw">as</span> namedAdd } <span class="tok-kw">from</span> <span class="tok-str">"./math.js"</span>;
+<span class="tok-com">// "./math.js" is a relative path — "look in the same folder for math.js"
+// every React file starts with import lines like this, usually importing React itself</span></code></pre>
+
+    <div class="box good">
+      <div class="box-label">Good enough for now</div>
+      <p>You don't need to write any of this from memory yet. The goal is recognition: when you see <code class="inline">{ }</code>, <code class="inline">...</code>, backticks, <code class="inline">?.</code>, or <code class="inline">import</code>/<code class="inline">export</code> in a real tutorial later, you should be able to say "I've seen that, it does roughly X" instead of freezing.</p>
+    </div>
+
+    <div class="page-footer"><span>03 · es6+ syntax</span><span>page 4 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 04 ============ -->
+<section class="page" id="m04">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 04</span></div>
+
+    <span class="module-badge">MODULE 04</span>
+    <h1 class="module-title">Arrays, Objects &amp; Async — In Depth</h1>
+    <p class="module-sub">These three array methods and one async pattern show up in almost every React app. Worth slowing down for.</p>
+
+    <h2 class="section-head">A quick refresher: what arrays and objects actually are</h2>
+    <div class="grid-2">
+      <div class="box info">
+        <div class="box-label">Array</div>
+        <p>An ordered list of values, in square brackets, accessed by position (starting at <code class="inline">0</code>). <code class="inline">list[0]</code> is the first item.</p>
+      </div>
+      <div class="box info">
+        <div class="box-label">Object</div>
+        <p>A collection of named fields, in curly braces, accessed by name. <code class="inline">user.name</code> gets the "name" field.</p>
+      </div>
+    </div>
+    <p>Real-world data almost always looks like an array of objects — a list of users, a list of products, a list of messages. Every method below exists to transform that shape into something else, usually into UI.</p>
+
+    <h2 class="section-head"><code class="inline">.map()</code> — transforms every item, used to render lists</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p><code class="inline">.map()</code> takes an array, runs a function on every single item, and returns a brand new array of the results — same length as the original, every item transformed the same way.</p>
+    </div>
+    <pre><code><span class="tok-kw">const</span> nums = [<span class="tok-num">1</span>,<span class="tok-num">2</span>,<span class="tok-num">3</span>];
+<span class="tok-kw">const</span> doubled = nums.<span class="tok-fn">map</span>(n =&gt; n * <span class="tok-num">2</span>); <span class="tok-com">// [2,4,6] — nums itself is unchanged</span>
+
+<span class="tok-com">// React renders lists of data by mapping each item to a piece of UI:</span>
+<span class="tok-kw">const</span> items = [<span class="tok-str">"tea"</span>, <span class="tok-str">"coffee"</span>];
+items.<span class="tok-fn">map</span>(item =&gt; <span class="tok-str">`&lt;li&gt;${item}&lt;/li&gt;`</span>); <span class="tok-com">// conceptually — real JSX in Module 10</span>
+<span class="tok-com">// mental model: "for every item in this list, give me back one piece of UI"</span></code></pre>
+    <p>If you only remember one array method before opening a React tutorial, make it this one. Rendering lists of data — todo items, blog posts, search results — is one of the most common things any web app does, and <code class="inline">.map()</code> is how React does it.</p>
+
+    <h2 class="section-head"><code class="inline">.filter()</code> and <code class="inline">.find()</code> — narrowing a list down</h2>
+    <pre><code><span class="tok-kw">const</span> evens = nums.<span class="tok-fn">filter</span>(n =&gt; n % <span class="tok-num">2</span> === <span class="tok-num">0</span>);  <span class="tok-com">// keeps matching items → returns an array</span>
+<span class="tok-kw">const</span> firstEven = nums.<span class="tok-fn">find</span>(n =&gt; n % <span class="tok-num">2</span> === <span class="tok-num">0</span>); <span class="tok-com">// first match → returns a single value (or undefined)</span></code></pre>
+    <p>The pattern for both is identical: pass in a function that returns <code class="inline">true</code> or <code class="inline">false</code> for each item ("does this item qualify?"). <code class="inline">.filter()</code> keeps everything that qualifies; <code class="inline">.find()</code> stops at the first one and hands it back directly, not wrapped in an array.</p>
+
+    <h2 class="section-head">Chaining methods together</h2>
+    <pre><code><span class="tok-kw">const</span> users = [
+  { name: <span class="tok-str">"Ada"</span>, age: <span class="tok-num">27</span> },
+  { name: <span class="tok-str">"Grace"</span>, age: <span class="tok-num">16</span> }
+];
+
+<span class="tok-kw">const</span> adultNames = users
+  .<span class="tok-fn">filter</span>(u =&gt; u.age &gt;= <span class="tok-num">18</span>)   <span class="tok-com">// keep only adults</span>
+  .<span class="tok-fn">map</span>(u =&gt; u.name);          <span class="tok-com">// then pull out just their names</span>
+<span class="tok-com">// result: ["Ada"] — each method returns a new array, so you can keep going</span></code></pre>
+    <p>Because <code class="inline">.filter()</code> and <code class="inline">.map()</code> both return new arrays, you can chain them one after another. This "filter, then map" combination is extremely common in real components — filter data down to what's relevant, then map it into UI.</p>
+
+    <h2 class="section-head">Why "keys" matter — a preview you'll meet immediately in React</h2>
+    <div class="box warn">
+      <div class="box-label">Watch out</div>
+      <p>When you <code class="inline">.map()</code> data into a list of UI elements, React asks for a unique <code class="inline">key</code> on each one so it can track which item is which when the list changes — added, removed, or reordered. Using an item's stable ID (not its array index) as the key avoids subtle bugs later, especially when items can be reordered or deleted.</p>
+    </div>
+
+    <h2 class="section-head">Copying vs. mutating — a habit React requires</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p>"Mutating" means changing a value in place. "Non-mutating" means building a brand new value instead of touching the original. React specifically requires the second style for anything tracked as state.</p>
+    </div>
+    <pre><code><span class="tok-com">// ✗ mutating — modifies the original array directly, in place</span>
+nums.push(<span class="tok-num">4</span>);
+
+<span class="tok-com">// ✓ non-mutating — creates a new array instead, leaving nums untouched</span>
+<span class="tok-kw">const</span> next = [...nums, <span class="tok-num">4</span>];</code></pre>
+    <p>React decides whether to re-render the screen by comparing the old version of your data to the new version. That comparison is a quick, cheap check — "is this the exact same array in memory, or a different one?" If you mutate data directly, the array is still the same one in memory, so React can miss the change entirely and the screen won't update. Always build a new array/object instead — the spread pattern from Module 03 exists specifically for this.</p>
+
+    <h2 class="section-head">Promises &amp; async/await — enough to read, not master</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p>Some operations — like asking a server for data — take time and don't finish instantly. A <strong>Promise</strong> is JavaScript's way of representing "a value that will exist eventually." <code class="inline">async</code>/<code class="inline">await</code> is syntax that lets you write code that waits for a Promise as if it were a normal, instant step.</p>
+    </div>
+    <pre><code><span class="tok-kw">async function</span> <span class="tok-fn">getUser</span>() {
+  <span class="tok-kw">const</span> res = <span class="tok-kw">await</span> fetch(<span class="tok-str">"/api/user"</span>);  <span class="tok-com">// pause here until the server responds</span>
+  <span class="tok-kw">const</span> data = <span class="tok-kw">await</span> res.json();       <span class="tok-com">// pause again while the response is parsed</span>
+  <span class="tok-kw">return</span> data;
+}
+<span class="tok-com">// "async" marks a function as one that can use "await" inside it
+// "fetch" is a built-in browser function for requesting data from a server
+// React/Next.js apps constantly fetch data this way</span></code></pre>
+    <p>Reading tip: wherever you see <code class="inline">await</code>, mentally read it as "wait here until this finishes, then continue with the result." You don't need to write your own async functions yet — just recognize the pattern when a tutorial uses it to load data.</p>
+
+    <div class="box good">
+      <div class="box-label">Good enough for now</div>
+      <p><code class="inline">.map()</code> is the one to feel truly comfortable with. <code class="inline">.filter()</code>, <code class="inline">.find()</code>, and async/await just need to be recognizable — you'll build fluency with them naturally once you're working in a real project.</p>
+    </div>
+
+    <div class="page-footer"><span>04 · arrays, objects &amp; async</span><span>page 5 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 05 ============ -->
+<section class="page" id="m05">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 05</span></div>
+
+    <span class="module-badge">MODULE 05</span>
+    <h1 class="module-title">The DOM &amp; Why React Exists</h1>
+    <p class="module-sub">This is the "aha" that makes React click.</p>
+
+    <h2 class="section-head">What the DOM is</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p>The <strong>DOM</strong> (Document Object Model) is the browser's live, in-memory tree of your page's elements. It's not the HTML file itself — it's what the browser builds by reading that file, and it's what's actually on screen. JavaScript can read and change this tree, and the page updates instantly whenever it does.</p>
+    </div>
+    <pre><code>document.getElementById(<span class="tok-str">"title"</span>).textContent = <span class="tok-str">"New heading"</span>;
+<span class="tok-com">// "document" = the whole page. getElementById finds one specific element.
+// .textContent = "..." changes what text it displays.
+// this is "vanilla" / manual DOM manipulation — slow to hand-write at scale</span></code></pre>
+    <p>This single line is doing manual, step-by-step surgery on the page: find this exact element, then change this exact property on it. It works fine for one change. It gets painful fast once you have dozens of elements that all need to update in response to the same piece of data.</p>
+
+    <h2 class="section-head">The problem React solves</h2>
+    <p>As apps grow, manually finding and updating DOM elements for every change becomes messy — dozens of <code class="inline">getElementById</code> calls scattered across your code, easy to forget one and leave the UI out of sync with your data. Imagine a shopping cart: the item count in the header, the total price, the "checkout" button's enabled state, and the list of items itself all need to update together whenever you add one product. Coordinating all of that by hand, correctly, every time, is where bugs creep in.</p>
+
+    <h2 class="section-head">React's approach</h2>
+    <ul class="arrow-list">
+      <li>You describe <strong>what the UI should look like</strong> for a given piece of data (called "state" — introduced properly in Module 11).</li>
+      <li>You never manually touch the DOM — React does it for you, behind the scenes.</li>
+      <li>When your data changes, React figures out the minimal DOM update needed and applies it automatically (this internal step is called "reconciliation" — a term you'll meet later, not now).</li>
+    </ul>
+    <pre><code><span class="tok-com">// the idea, not exact syntax yet:</span>
+UI = <span class="tok-fn">render</span>(state)
+<span class="tok-com">// change the state → React re-runs render() → DOM updates automatically
+// you never write "find this element and change it" — you just update the data</span></code></pre>
+
+    <h2 class="section-head">A side-by-side comparison — same result, two approaches</h2>
+    <table>
+      <thead><tr><th>Vanilla JavaScript (manual)</th><th>React (declarative)</th></tr></thead>
+      <tbody><tr>
+        <td>Write a function that finds the counter element, reads its current number, adds one, writes the new number back, every single time the button is clicked.</td>
+        <td>Store the count as state. Write once: "the button's label is however many times it's been clicked." Clicking updates the state; React re-renders that label automatically.</td>
+      </tr></tbody>
+    </table>
+    <p>You'll see this exact counter example rebuilt in real code in Module 11 once <code class="inline">useState</code> has been introduced — keep this comparison in mind when you get there.</p>
+
+    <h2 class="section-head">Declarative vs. imperative — the core mental shift</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p><strong>Imperative</strong> code describes the exact steps to take. <strong>Declarative</strong> code describes the desired end result and leaves the steps to something else.</p>
+    </div>
+    <table>
+      <thead><tr><th>Imperative (vanilla JS)</th><th>Declarative (React)</th></tr></thead>
+      <tbody><tr>
+        <td>"Find this element. Change its text. Now add a class. Now remove another element." — step-by-step instructions, in order, that you're responsible for getting right.</td>
+        <td>"Given this data, the screen should show this." You describe the end result; React handles figuring out the steps to get there.</td>
+      </tr></tbody>
+    </table>
+    <p>A useful everyday analogy: imperative is giving someone turn-by-turn driving directions. Declarative is giving them an address and letting GPS figure out the route. Both get you there — but the declarative approach doesn't break if a road happens to be closed (i.e., if your data structure shifts slightly).</p>
+
+    <div class="box good">
+      <div class="box-label">Why this matters</div>
+      <p>Almost every early React confusion traces back to expecting imperative behavior — "I changed a variable, why didn't the screen change?" The answer, always, is that only <strong>state</strong> updates trigger a re-render; plain variables don't. Internalizing "describe the result, don't perform the steps" now will save you hours of confusion later. This exact trap is also Pitfall 4 in Module 12 — it's common enough to call out twice.</p>
+    </div>
+
+    <div class="page-footer"><span>05 · the dom &amp; why react</span><span>page 6 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 06 ============ -->
+<section class="page" id="m06">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 06</span></div>
+
+    <span class="module-badge">MODULE 06</span>
+    <h1 class="module-title">HTML You Need</h1>
+    <p class="module-sub">Know these cold — JSX (Module 10) looks almost identical to this.</p>
+
+    <h2 class="section-head">What HTML tags actually are</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p>An HTML "element" is written as an opening tag, some content, and a closing tag: <code class="inline">&lt;p&gt;text&lt;/p&gt;</code>. The tag name tells the browser what kind of thing it is — a paragraph, a heading, a button — and the browser knows how to display each kind by default.</p>
+    </div>
+
+    <h2 class="section-head">Document structure — every HTML file starts this way</h2>
+    <pre><code>&lt;!DOCTYPE html&gt;         <span class="tok-com">&lt;!-- tells the browser "this is modern HTML" --&gt;</span>
+&lt;html&gt;
+  &lt;head&gt;&lt;title&gt;My Page&lt;/title&gt;&lt;/head&gt;  <span class="tok-com">&lt;!-- metadata, not shown on the page itself --&gt;</span>
+  &lt;body&gt;                 <span class="tok-com">&lt;!-- everything visible goes here --&gt;</span>
+    &lt;h1&gt;Hello&lt;/h1&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    <p>The <code class="inline">&lt;head&gt;</code> holds information about the page (its title, linked stylesheets, metadata) — none of it renders visibly. The <code class="inline">&lt;body&gt;</code> holds everything the visitor actually sees.</p>
+
+    <h2 class="section-head">Tags you'll use constantly</h2>
+    <ul class="arrow-list">
+      <li><code class="inline">div</code>, <code class="inline">span</code> — generic containers with no built-in meaning; <code class="inline">div</code> takes a new line, <code class="inline">span</code> doesn't.</li>
+      <li><code class="inline">h1</code>–<code class="inline">h6</code>, <code class="inline">p</code> — headings (biggest to smallest) and paragraphs of text.</li>
+      <li><code class="inline">ul</code>, <code class="inline">ol</code>, <code class="inline">li</code> — unordered (bulleted) and ordered (numbered) lists; <code class="inline">li</code> is each item.</li>
+      <li><code class="inline">a</code>, <code class="inline">img</code> — links (anchor tags) and images.</li>
+      <li><code class="inline">button</code>, <code class="inline">input</code>, <code class="inline">form</code> — the building blocks of interaction and forms.</li>
+      <li><code class="inline">label</code>, <code class="inline">select</code>, <code class="inline">textarea</code> — form field labels, dropdowns, and multi-line text boxes.</li>
+      <li>attributes: <code class="inline">class</code> (for styling hooks), <code class="inline">id</code> (a unique identifier), <code class="inline">src</code> (source file for images), <code class="inline">href</code> (link destination).</li>
+      <li>semantic tags: <code class="inline">header</code>, <code class="inline">nav</code>, <code class="inline">main</code>, <code class="inline">footer</code> — behave like <code class="inline">div</code> visually, but describe the role of that section, which helps accessibility tools and search engines.</li>
+    </ul>
+
+    <h2 class="section-head">Attributes — extra information inside the opening tag</h2>
+    <pre><code>&lt;a href=<span class="tok-str">"https://example.com"</span> class=<span class="tok-str">"nav-link"</span>&gt;Home&lt;/a&gt;
+<span class="tok-com">// href = where this link goes
+// class = "nav-link" — a label used by CSS to style this specific element</span></code></pre>
+    <p>An attribute is written as <code class="inline">name="value"</code> inside the opening tag. Different tags accept different attributes — <code class="inline">href</code> only makes sense on a link, <code class="inline">src</code> only on an image or script.</p>
+
+    <h2 class="section-head">Nesting &amp; the parent-child relationship</h2>
+    <p>Elements nest inside each other, forming a tree — the same tree structure React components will later mirror. A <code class="inline">div</code> containing a <code class="inline">p</code> and a <code class="inline">button</code> is a <strong>parent</strong> with two <strong>children</strong>.</p>
+    <pre><code>&lt;div&gt;
+  &lt;p&gt;Some text&lt;/p&gt;
+  &lt;button&gt;Click me&lt;/button&gt;
+&lt;/div&gt;</code></pre>
+    <p>Indentation (the spaces before each line) isn't required by the browser — it's purely for humans, to make the nesting visually obvious. Every properly-written HTML file uses it, and so does every React component you'll write later.</p>
+
+    <div class="box note">
+      <div class="box-label">Note</div>
+      <p>In React you'll write JSX, which looks like HTML but isn't quite — e.g. <code class="inline">class</code> becomes <code class="inline">className</code>, and every tag must be closed (<code class="inline">&lt;img /&gt;</code> not <code class="inline">&lt;img&gt;</code>). Knowing plain HTML first makes that difference obvious instead of confusing — you'll see the full comparison table in Module 10.</p>
+    </div>
+
+    <div class="box good">
+      <div class="box-label">Good enough for now</div>
+      <p>You don't need to memorize every tag. Recognizing the dozen or so above, and understanding that elements nest into a tree, covers what you'll need to read JSX comfortably.</p>
+    </div>
+
+    <div class="page-footer"><span>06 · html you need</span><span>page 7 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 07 ============ -->
+<section class="page" id="m07">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 07</span></div>
+
+    <span class="module-badge">MODULE 07</span>
+    <h1 class="module-title">CSS You Need</h1>
+    <p class="module-sub">Enough to style a component without feeling lost.</p>
+
+    <h2 class="section-head">What CSS actually is</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p>CSS ("Cascading Style Sheets") is a set of rules that tell the browser how HTML elements should look. Each rule has a <strong>selector</strong> (which elements it targets) and a block of <strong>declarations</strong> (property: value pairs describing the styling).</p>
+    </div>
+    <pre><code>selector {
+  property: value;
+}
+<span class="tok-com">/* example: */</span>
+p {
+  color: blue;
+  font-size: <span class="tok-num">16px</span>;
+}
+<span class="tok-com">/* reads as: "every &lt;p&gt; element should have blue text at 16px" */</span></code></pre>
+
+    <h2 class="section-head">Selectors — choosing which elements a rule applies to</h2>
+    <pre><code>.card { <span class="tok-com">/* class selector — targets any element with class="card". Most common in React */</span> }
+#header { <span class="tok-com">/* id selector — targets the one element with id="header". Use sparingly, one per page */</span> }
+button { <span class="tok-com">/* element selector — targets EVERY &lt;button&gt; tag on the page */</span> }</code></pre>
+    <p>The dot (<code class="inline">.</code>) prefix means "class," the hash (<code class="inline">#</code>) prefix means "id." This is the same <code class="inline">class</code> attribute you saw in Module 06 — CSS is what reads it.</p>
+
+    <h2 class="section-head">The box model — how every element takes up space</h2>
+    <p>Every element is a rectangular box with four layers, from the inside out: <strong>content</strong> (the text or image itself), <strong>padding</strong> (space between the content and the border), <strong>border</strong> (a visible or invisible edge), and <strong>margin</strong> (space outside the border, pushing other elements away).</p>
+    <pre><code>.card {
+  padding: <span class="tok-num">16px</span>;          <span class="tok-com">/* space inside the border, around the content */</span>
+  border: <span class="tok-num">1px</span> solid <span class="tok-num">#ccc</span>;   <span class="tok-com">/* a thin grey line around the box */</span>
+  margin: <span class="tok-num">8px</span>;            <span class="tok-com">/* space outside the border, between this box and its neighbors */</span>
+}</code></pre>
+    <div class="box note">
+      <div class="box-label">Memory trick</div>
+      <p>Padding is <em>inside</em> the box (pushes the border outward from the content). Margin is <em>outside</em> the box (pushes neighboring elements away). Mixing the two up is one of the most common early CSS confusions.</p>
+    </div>
+
+    <h2 class="section-head">Flexbox — used constantly for layout</h2>
+    <p>Flexbox is a layout system for arranging elements in a row or column, with easy control over spacing and alignment. It replaced much clunkier older techniques and is the default layout tool in almost every modern React project.</p>
+    <pre><code>.row {
+  display: flex;                  <span class="tok-com">/* turns this element into a flex container */</span>
+  justify-content: space-between; <span class="tok-com">/* horizontal spacing between children */</span>
+  align-items: center;            <span class="tok-com">/* vertical alignment of children */</span>
+  gap: <span class="tok-num">12px</span>;                    <span class="tok-com">/* fixed space between each child */</span>
+}</code></pre>
+    <p>The key mental shift: without <code class="inline">display: flex</code>, elements stack top to bottom by default. Adding it turns on a whole new set of properties (<code class="inline">justify-content</code>, <code class="inline">align-items</code>, <code class="inline">gap</code>) that only work inside a flex container.</p>
+
+    <h2 class="section-head">How styles reach a page</h2>
+    <table>
+      <thead><tr><th>Method</th><th>What it looks like</th></tr></thead>
+      <tbody>
+        <tr><td>External stylesheet</td><td><code class="inline">&lt;link rel="stylesheet" href="style.css"&gt;</code> — the most common approach for plain HTML sites.</td></tr>
+        <tr><td>Inline style</td><td><code class="inline">&lt;div style="color: red"&gt;</code> — styles written directly on one element; quick, but doesn't scale well.</td></tr>
+        <tr><td>CSS Modules / styled files (React/Next.js)</td><td>Import a <code class="inline">.module.css</code> file directly into a component — you'll meet this pattern soon. It keeps a component's styles scoped only to that component, avoiding naming clashes across a large app.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="box good">
+      <div class="box-label">Good enough for now</div>
+      <p>You don't need to memorize every CSS property. Recognizing selectors, the box model, and flexbox covers the vast majority of component styling you'll encounter early on.</p>
+    </div>
+
+    <div class="page-footer"><span>07 · css you need</span><span>page 8 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 08 ============ -->
+<section class="page" id="m08">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 08</span></div>
+
+    <span class="module-badge">MODULE 08</span>
+    <h1 class="module-title">Node.js, npm &amp; The Terminal</h1>
+    <p class="module-sub">The tools that run everything behind a React or Next.js project.</p>
+
+    <h2 class="section-head">What a terminal is, first</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p>A terminal (also called a "command line" or "shell") is a text-based way to control your computer — instead of clicking icons, you type commands and press Enter. It looks intimidating at first purely because it's unfamiliar, not because it's conceptually hard. On Mac it's called Terminal; on Windows it's Command Prompt or, better for this purpose, PowerShell or Git Bash.</p>
+    </div>
+
+    <h2 class="section-head">Node.js — JavaScript outside the browser</h2>
+    <p>Until now, every code example in this guide could only run inside a browser. Node.js changes that: it lets the same JavaScript language run directly on your computer, outside any browser tab. It powers the local development server that shows you your React app as you build it, the build tools that package your app for the internet, and essentially everything that turns your source code into a running application.</p>
+
+    <h2 class="section-head">npm — Node Package Manager</h2>
+    <p>npm is a tool, installed alongside Node.js, that downloads and manages "packages" — reusable code libraries other people wrote and published, including React and Next.js themselves. Instead of writing everything from scratch, you install the pieces you need.</p>
+    <pre><code>$ node -v                 <span class="tok-com"># check Node is installed, prints a version number like v20.11.0</span>
+$ npm -v                  <span class="tok-com"># check npm is installed</span>
+$ npm install react       <span class="tok-com"># downloads the "react" package into a folder called node_modules/</span>
+$ npm run dev              <span class="tok-com"># runs a shortcut script defined in package.json</span></code></pre>
+    <div class="box note">
+      <div class="box-label">What is <code class="inline">node_modules</code>?</div>
+      <p>When you run <code class="inline">npm install</code>, every package you depend on gets downloaded into a folder called <code class="inline">node_modules</code>. It can contain thousands of files and is never edited by hand or committed to Git (see Module 09) — it's regenerated automatically from <code class="inline">package.json</code> any time it's missing.</p>
+    </div>
+
+    <h2 class="section-head"><code class="inline">package.json</code> — your project's ID card</h2>
+    <p>Every Node/React/Next.js project has one. It lists the project's name, every package it depends on (and which versions), and shortcut "scripts" like <code class="inline">dev</code>, <code class="inline">build</code>, and <code class="inline">start</code> that you can run with <code class="inline">npm run &lt;scriptname&gt;</code>.</p>
+    <pre><code>{
+  <span class="tok-str">"name"</span>: <span class="tok-str">"my-app"</span>,
+  <span class="tok-str">"scripts"</span>: { <span class="tok-str">"dev"</span>: <span class="tok-str">"next dev"</span> },   <span class="tok-com">// "npm run dev" → runs "next dev"</span>
+  <span class="tok-str">"dependencies"</span>: { <span class="tok-str">"react"</span>: <span class="tok-str">"^18.0.0"</span> }
+}</code></pre>
+    <p>You'll almost never write this file entirely by hand — tools like <code class="inline">create-next-app</code> (Module 14) generate it for you, and <code class="inline">npm install some-package</code> adds new entries to it automatically.</p>
+
+    <h2 class="section-head">The terminal — commands you'll type daily</h2>
+    <p>A handful of commands cover nearly everything you'll need for basic navigation:</p>
+    <div class="grid-2">
+      <pre><code>$ cd my-app     <span class="tok-com"># change directory — move into the "my-app" folder</span>
+$ cd ..         <span class="tok-com"># move up one folder, to the parent</span>
+$ ls            <span class="tok-com"># list files and folders in the current location</span></code></pre>
+      <pre><code>$ pwd                    <span class="tok-com"># "print working directory" — show your current path</span>
+$ mkdir components       <span class="tok-com"># make a new folder called "components"</span>
+$ clear                  <span class="tok-com"># clear the terminal screen (doesn't undo anything)</span></code></pre>
+    </div>
+    <p>Note: on Windows Command Prompt, <code class="inline">ls</code> is <code class="inline">dir</code> instead — but Git Bash (installed alongside Git, Module 09) uses the same Mac/Linux-style commands shown here, which is one good reason to install it.</p>
+
+    <div class="box good">
+      <div class="box-label">Good enough for now</div>
+      <p>You don't need to be a terminal power user. Navigating folders with <code class="inline">cd</code> and <code class="inline">ls</code>, and running the two or three npm scripts a project defines, is enough to get moving.</p>
+    </div>
+
+    <div class="page-footer"><span>08 · node, npm &amp; terminal</span><span>page 9 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 08b ============ -->
+<section class="page" id="m08b">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 08b</span></div>
+
+    <span class="module-badge">MODULE 08B</span>
+    <h1 class="module-title">Your First Local Dev Environment</h1>
+    <p class="module-sub">Optional, hands-on: turn everything so far into a real folder of files running on your own computer.</p>
+
+    <h2 class="section-head">What a "code editor" is</h2>
+    <p>A code editor is a text editor built specifically for writing code — it highlights syntax in color (like the code blocks throughout this guide), catches obvious typos, and integrates with tools like a terminal and Git. The overwhelming standard choice today is <strong>Visual Studio Code</strong> (often shortened to "VS Code"), which is free.</p>
+
+    <h2 class="section-head">Setting up, step by step</h2>
+    <div class="flow">
+      <span class="step-num">1</span><span>Install <a href="https://nodejs.org">Node.js</a> — download the "LTS" (Long Term Support) version</span>
+      <span class="sep">→</span>
+      <span class="step-num">2</span><span>Install <a href="https://code.visualstudio.com">VS Code</a></span>
+      <span class="sep">→</span>
+      <span class="step-num">3</span><span>Open VS Code's built-in terminal (menu: Terminal → New Terminal)</span>
+      <span class="sep">→</span>
+      <span class="step-num">4</span><span>Confirm both installed correctly</span>
+    </div>
+    <pre><code>$ node -v      <span class="tok-com"># should print something like v20.11.0</span>
+$ npm -v       <span class="tok-com"># should print something like 10.2.4</span>
+<span class="tok-com"># if either command isn't found, restart your terminal/computer and try again</span></code></pre>
+
+    <h2 class="section-head">A tiny experiment — running JavaScript with Node</h2>
+    <p>You can prove Node works by creating one file and running it, without React or any package at all:</p>
+    <pre><code><span class="tok-com">// 1. In VS Code, create a new file named hello.js with this content:</span>
+<span class="tok-kw">const</span> name = <span class="tok-str">"world"</span>;
+console.log(<span class="tok-str">`Hello, ${name}!`</span>);
+
+<span class="tok-com">// 2. In the terminal, navigate to that folder and run:</span>
+$ node hello.js
+<span class="tok-com">// 3. Expected output:</span>
+Hello, world!</code></pre>
+    <p>If that prints correctly, every tool you need for the rest of this guide's practical steps is working. This is the exact same loop — write a file, run a command, read the output — you'll use constantly once you're inside a real React or Next.js project.</p>
+
+    <div class="box note">
+      <div class="box-label">Extensions worth installing in VS Code</div>
+      <p>Search the Extensions panel (the icon of four squares in the left sidebar) for "ESLint" (catches JavaScript mistakes automatically) and "Prettier" (auto-formats your code consistently). Neither is required to start, but both save time once you're writing real projects.</p>
+    </div>
+
+    <div class="box good">
+      <div class="box-label">This module is optional on first read</div>
+      <p>If you're not ready to install anything yet, skip ahead — nothing later in this guide requires it. Come back here when you're ready to move from reading to typing.</p>
+    </div>
+
+    <div class="page-footer"><span>08b · your first dev environment</span><span>page 10 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 09 ============ -->
+<section class="page" id="m09">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 09</span></div>
+
+    <span class="module-badge">MODULE 09</span>
+    <h1 class="module-title">Git &amp; GitHub Basics</h1>
+    <p class="module-sub">Not required to write React code, but required to work with almost any real project or tutorial repo.</p>
+
+    <h2 class="section-head">What Git is, in one line</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p>Git is a program, installed on your own computer, that tracks changes to your code over time, so you can save checkpoints ("commits") and undo mistakes. <strong>GitHub</strong> is a separate, related thing: a website that hosts copies of Git repositories online, so you can back them up and collaborate with others. Git is the tool; GitHub is one place to put what it tracks.</p>
+    </div>
+
+    <h2 class="section-head">Why version control matters, concretely</h2>
+    <p>Without Git, "undoing a mistake" means remembering what you changed and manually reverting it, or keeping folders named <code class="inline">project-final</code>, <code class="inline">project-final-v2</code>, <code class="inline">project-actually-final</code>. Git replaces that entirely: every commit is a saved snapshot you can always return to, so you can experiment freely without fear of permanently breaking something.</p>
+
+    <h2 class="section-head">A repository — what Git is actually tracking</h2>
+    <div class="box note">
+      <div class="box-label">Definition</div>
+      <p>A "repository" (or "repo") is just a project folder that Git is watching. You turn any folder into one with <code class="inline">git init</code>, or you get one automatically by cloning an existing project.</p>
+    </div>
+
+    <h2 class="section-head">The five commands that cover 90% of daily use</h2>
+    <pre><code>$ git clone &lt;url&gt;             <span class="tok-com"># download a project + its full history from GitHub</span>
+$ git status                  <span class="tok-com"># what changed since your last commit — run this constantly</span>
+$ git add .                   <span class="tok-com"># stage all changes, marking them ready to be saved</span>
+$ git commit -m <span class="tok-str">"message"</span>    <span class="tok-com"># save a checkpoint with a short description of what changed</span>
+$ git push                    <span class="tok-com"># upload your local commits to GitHub</span></code></pre>
+
+    <h2 class="section-head">The typical daily flow</h2>
+    <div class="flow">
+      <span class="step-num">1</span><span>Make changes to your files</span>
+      <span class="sep">→</span>
+      <span class="step-num">2</span><span>Run <code class="inline">git status</code> to see what changed</span>
+      <span class="sep">→</span>
+      <span class="step-num">3</span><code class="inline">git add .</code>
+      <span class="sep">→</span>
+      <span class="step-num">4</span><code class="inline">git commit -m "..."</code>
+      <span class="sep">→</span>
+      <span class="step-num">5</span><code class="inline">git push</code>
+    </div>
+    <p>Think of <code class="inline">add</code> as putting items in a box, <code class="inline">commit</code> as sealing and labeling that box, and <code class="inline">push</code> as shipping it to GitHub. You repeat this loop every time you've made a meaningful chunk of progress — commonly many times a day.</p>
+
+    <h2 class="section-head">Why this matters for React/Next.js specifically</h2>
+    <ul class="arrow-list">
+      <li>Starter templates (<code class="inline">create-next-app</code> output, Module 14) are meant to be committed as you build, one small checkpoint at a time.</li>
+      <li>Almost every tutorial, boilerplate, or example project is distributed as a Git repo you'll <code class="inline">clone</code> to get a working copy on your own machine.</li>
+      <li>Deploying a Next.js app (e.g. to Vercel, a popular hosting platform made by the same company behind Next.js) is often as simple as <code class="inline">git push</code> — the hosting service watches your repo and rebuilds your live site automatically.</li>
+    </ul>
+
+    <div class="box good">
+      <div class="box-label">Good enough for now</div>
+      <p>You do not need branching, merge conflicts, or rebasing yet — those are for collaborating with other people on the same code at the same time, and they can wait. Clone, status, add, commit, push. That's it.</p>
+    </div>
+
+    <div class="page-footer"><span>09 · git &amp; github basics</span><span>page 11 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 10 ============ -->
+<section class="page" id="m10">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 10</span></div>
+
+    <span class="module-badge">MODULE 10</span>
+    <h1 class="module-title">JSX — A Preview</h1>
+    <p class="module-sub">Everything so far converges here. JSX is HTML-like syntax written directly inside JavaScript.</p>
+
+    <h2 class="section-head">What JSX actually is</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p>JSX ("JavaScript XML") is a syntax extension that lets you write HTML-like markup directly inside JavaScript code. It's not valid in browsers by itself — a build tool converts it into plain JavaScript function calls before your app runs. You never see that conversion happen; you just write JSX and it works.</p>
+    </div>
+
+    <h2 class="section-head">What JSX looks like</h2>
+    <pre><code><span class="tok-kw">const</span> element = &lt;h1&gt;Hello, world!&lt;/h1&gt;;
+<span class="tok-com">// this is JavaScript AND markup, in the same expression
+// "element" now holds a description of a piece of UI, just like any other variable</span></code></pre>
+    <p>This should feel less strange than it looks. You've already seen a variable holding a number, a string, an array, an object — this is the same idea, just holding a description of UI instead.</p>
+
+    <h2 class="section-head">Embedding JavaScript with curly braces</h2>
+    <pre><code><span class="tok-kw">const</span> name = <span class="tok-str">"Ada"</span>;
+<span class="tok-kw">const</span> element = &lt;h1&gt;Hello, {name}!&lt;/h1&gt;;  <span class="tok-com">// {} drops back into plain JS</span>
+
+<span class="tok-com">// this is why template literals (Module 03) and .map() (Module 04) matter —
+// they're the JS you'll constantly embed inside {} in JSX</span></code></pre>
+    <p>Anywhere you see curly braces inside JSX, mentally switch from "reading markup" to "reading JavaScript" — a variable, a function call, a ternary (Module 03), a <code class="inline">.map()</code> call (Module 04). Everything you learned in earlier modules is exactly what goes inside those braces.</p>
+
+    <h2 class="section-head">The differences from plain HTML</h2>
+    <table>
+      <thead><tr><th>HTML</th><th>JSX</th></tr></thead>
+      <tbody>
+        <tr><td><code class="inline">class="card"</code></td><td><code class="inline">className="card"</code> — because <code class="inline">class</code> is a reserved word in JavaScript</td></tr>
+        <tr><td><code class="inline">&lt;img&gt;</code>, <code class="inline">&lt;input&gt;</code> (optional close)</td><td><code class="inline">&lt;img /&gt;</code>, <code class="inline">&lt;input /&gt;</code> (must self-close)</td></tr>
+        <tr><td><code class="inline">onclick="..."</code></td><td><code class="inline">onClick={handleClick}</code> — camelCase, and a real function, not a string</td></tr>
+        <tr><td>Comments: <code class="inline">&lt;!-- ... --&gt;</code></td><td>Comments: <code class="inline">{/* ... */}</code> — because it's really a JS comment inside curly braces</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="section-head">One rule that trips people up immediately: a single root element</h2>
+    <pre><code><span class="tok-com">// ✗ this will cause an error — two sibling elements with nothing wrapping them:</span>
+<span class="tok-com">// return (
+//   &lt;h1&gt;Title&lt;/h1&gt;
+//   &lt;p&gt;Text&lt;/p&gt;
+// );</span>
+
+<span class="tok-com">// ✓ wrap them in a single parent element:</span>
+<span class="tok-kw">return</span> (
+  &lt;div&gt;
+    &lt;h1&gt;Title&lt;/h1&gt;
+    &lt;p&gt;Text&lt;/p&gt;
+  &lt;/div&gt;
+);</code></pre>
+    <p>Every block of JSX you write must have exactly one outermost element. If you don't want an extra <code class="inline">div</code> showing up in your final page, React provides an invisible wrapper called a <strong>Fragment</strong>, written as empty angle brackets: <code class="inline">&lt;&gt;...&lt;/&gt;</code>.</p>
+
+    <h2 class="section-head">Rendering a list — Module 04's <code class="inline">.map()</code> in action</h2>
+    <pre><code><span class="tok-kw">const</span> items = [<span class="tok-str">"tea"</span>, <span class="tok-str">"coffee"</span>, <span class="tok-str">"water"</span>];
+
+&lt;ul&gt;
+  {items.map(item =&gt; &lt;li key={item}&gt;{item}&lt;/li&gt;)}
+&lt;/ul&gt;
+<span class="tok-com">// key={item} — the "key" concept from Module 04, now in real syntax
+// reading it in full: "for each item in the list, render one &lt;li&gt;, tagged with a key"</span></code></pre>
+
+    <div class="box good">
+      <div class="box-label">Why this page matters</div>
+      <p>Every prior module was preparation for this moment. If destructuring, <code class="inline">.map()</code>, template literals, and HTML tags all feel familiar, this code should read as "familiar pieces in a new arrangement" rather than something foreign.</p>
+    </div>
+
+    <div class="page-footer"><span>10 · jsx preview</span><span>page 12 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 11 ============ -->
+<section class="page" id="m11">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 11</span></div>
+
+    <span class="module-badge">MODULE 11</span>
+    <h1 class="module-title">Components, Props &amp; State — A Preview</h1>
+    <p class="module-sub">The three core ideas your first real tutorial will teach — previewed so they feel familiar on arrival.</p>
+
+    <h2 class="section-head">A component is just a function that returns JSX</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p>A component is a JavaScript function — everything from Module 02 — that returns JSX instead of a number or string. That's the entire definition. Components are the building blocks every React app is made of; a whole page is usually just several components nested inside each other, mirroring the parent-child tree you saw in Module 06's HTML nesting.</p>
+    </div>
+    <pre><code><span class="tok-kw">function</span> <span class="tok-fn">Greeting</span>() {
+  <span class="tok-kw">return</span> &lt;h1&gt;Hello, world!&lt;/h1&gt;;
+}
+<span class="tok-com">// a "component" — reusable, self-contained piece of UI
+// by convention, component names start with a capital letter (see Module 12, Pitfall 6)</span>
+
+<span class="tok-com">// using it elsewhere, inside another component's JSX, looks just like an HTML tag:</span>
+&lt;Greeting /&gt;</code></pre>
+
+    <h2 class="section-head">Props — data passed into a component, like function arguments</h2>
+    <p>"Props" is short for "properties." They're how a parent component passes data down into a child component — the exact same relationship as a function receiving arguments in Module 02, just with different vocabulary.</p>
+    <pre><code><span class="tok-kw">function</span> <span class="tok-fn">Greeting</span>({ name }) {         <span class="tok-com">// destructuring from Module 03</span>
+  <span class="tok-kw">return</span> &lt;h1&gt;Hello, {name}!&lt;/h1&gt;;
+}
+
+&lt;Greeting name={<span class="tok-str">"Ada"</span>} /&gt;          <span class="tok-com">// "Ada" is passed in as a prop, just like an HTML attribute</span>
+&lt;Greeting name={<span class="tok-str">"Grace"</span>} /&gt;        <span class="tok-com">// same component, reused with different data</span></code></pre>
+    <p>This is where reusability comes from: one <code class="inline">Greeting</code> component, used twice with different <code class="inline">name</code> props, produces two different results. You never copy-paste the JSX — you reuse the function and vary its input.</p>
+    <div class="box warn">
+      <div class="box-label">Watch out</div>
+      <p>Props flow in one direction only: from parent to child. A component cannot change its own props — they're read-only, exactly like a function's arguments are read-only inside that function. When a component needs data it <em>can</em> change, that's what state (below) is for.</p>
+    </div>
+
+    <h2 class="section-head">State — data a component remembers and can update</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p>State is data that a component owns, can change over time, and that causes the screen to update automatically whenever it changes. It's created with <code class="inline">useState</code>, one of React's "hooks" — previewed in full in Module 11b.</p>
+    </div>
+    <pre><code><span class="tok-kw">function</span> <span class="tok-fn">Counter</span>() {
+  <span class="tok-kw">const</span> [count, setCount] = useState(<span class="tok-num">0</span>); <span class="tok-com">// array destructuring, Module 03</span>
+  <span class="tok-kw">return</span> (
+    &lt;button onClick={() =&gt; setCount(count + <span class="tok-num">1</span>)}&gt;
+      Clicked {count} times
+    &lt;/button&gt;
+  );
+}
+<span class="tok-com">// clicking updates state → component re-renders → screen updates</span></code></pre>
+    <p>Reading <code class="inline">useState(0)</code> piece by piece: it creates one piece of state, starting at <code class="inline">0</code>. It gives back an array of exactly two things — the current value (<code class="inline">count</code>) and a function to update it (<code class="inline">setCount</code>) — which is why it's destructured with square brackets, the array destructuring syntax from Module 03. Calling <code class="inline">setCount(...)</code> is the <em>only</em> way to change <code class="inline">count</code> in a way React will notice; this is exactly the imperative-vs-declarative point from Module 05, now made concrete.</p>
+
+    <h2 class="section-head">How they fit together</h2>
+    <table>
+      <thead><tr><th>Concept</th><th>Analogy</th></tr></thead>
+      <tbody>
+        <tr><td>Component</td><td>A function — reusable, takes input, returns output (UI)</td></tr>
+        <tr><td>Props</td><td>Arguments passed into that function from a parent — read-only</td></tr>
+        <tr><td>State</td><td>A variable the component owns, can change over time, and that triggers a re-render when updated</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="section-head">A slightly bigger example — putting it all together</h2>
+    <pre><code><span class="tok-kw">function</span> <span class="tok-fn">TodoItem</span>({ text, done }) {          <span class="tok-com">// receives props from its parent</span>
+  <span class="tok-kw">return</span> &lt;li style={{ opacity: done ? <span class="tok-num">0.5</span> : <span class="tok-num">1</span> }}&gt;{text}&lt;/li&gt;;
+}
+
+<span class="tok-kw">function</span> <span class="tok-fn">TodoList</span>() {
+  <span class="tok-kw">const</span> [todos, setTodos] = useState([          <span class="tok-com">// this component OWNS this state</span>
+    { id: <span class="tok-num">1</span>, text: <span class="tok-str">"Learn JSX"</span>, done: <span class="tok-kw">true</span> },
+    { id: <span class="tok-num">2</span>, text: <span class="tok-str">"Build a project"</span>, done: <span class="tok-kw">false</span> }
+  ]);
+
+  <span class="tok-kw">return</span> (
+    &lt;ul&gt;
+      {todos.map(todo =&gt;                          <span class="tok-com">// .map(), Module 04</span>
+        &lt;TodoItem key={todo.id} text={todo.text} done={todo.done} /&gt;
+      )}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+    <p>Every single piece of that example was covered somewhere earlier in this guide: destructuring, arrow functions, template-literal-adjacent JSX embedding, <code class="inline">.map()</code>, keys, the ternary operator, and now <code class="inline">useState</code>. Nothing here should be a completely new idea — just a new combination of familiar ones.</p>
+
+    <div class="box note">
+      <div class="box-label">What Next.js adds</div>
+      <p>Next.js is a framework built on top of React. It adds file-based routing (a file in a specific folder becomes a page automatically, with no manual configuration), the ability to run some component code on the server before it reaches the browser, and built-in performance features — all layered on the exact fundamentals in this guide.</p>
+    </div>
+
+    <div class="page-footer"><span>11 · components, props &amp; state</span><span>page 13 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 11b ============ -->
+<section class="page" id="m11b">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 11b</span></div>
+
+    <span class="module-badge">MODULE 11B</span>
+    <h1 class="module-title">Events, Hooks &amp; Effects — A Preview</h1>
+    <p class="module-sub">Three more terms every React tutorial uses immediately. Previewed here so none of them are a surprise.</p>
+
+    <h2 class="section-head">Handling events — responding to clicks, typing, and more</h2>
+    <p>An "event" is anything the user does — clicking, typing, submitting a form, hovering. React lets you attach a function to run whenever a specific event happens on a specific element, using props that start with <code class="inline">on</code>.</p>
+    <pre><code><span class="tok-kw">function</span> <span class="tok-fn">Button</span>() {
+  <span class="tok-kw">function</span> <span class="tok-fn">handleClick</span>() {
+    console.log(<span class="tok-str">"button was clicked!"</span>);
+  }
+  <span class="tok-kw">return</span> &lt;button onClick={handleClick}&gt;Click me&lt;/button&gt;;
+}
+<span class="tok-com">// onClick={handleClick} — NOT onClick={handleClick()}
+// the second form would call the function immediately, instead of when clicked</span></code></pre>
+    <div class="box warn">
+      <div class="box-label">Watch out</div>
+      <p>A very common early mistake: writing <code class="inline">onClick={handleClick()}</code> with parentheses. That calls the function immediately, the moment the component renders, instead of waiting for a click. Pass the function itself (no parentheses), or wrap it in an arrow function if you need to pass arguments: <code class="inline">onClick={() =&gt; handleClick(id)}</code>.</p>
+    </div>
+
+    <h2 class="section-head">Hooks — functions that start with "use"</h2>
+    <div class="box info">
+      <div class="box-label">Definition</div>
+      <p>A "hook" is a special kind of function, always starting with the word <code class="inline">use</code>, that lets a component tap into React features like state or lifecycle timing. <code class="inline">useState</code> (Module 11) is the first hook you'll meet; <code class="inline">useEffect</code> (below) is usually the second.</p>
+    </div>
+    <p>You'll encounter many hooks over time — <code class="inline">useState</code>, <code class="inline">useEffect</code>, <code class="inline">useContext</code>, <code class="inline">useRef</code>, and others — but they all share the same naming convention and the same basic rule: call them at the top level of a component, not inside loops, conditions, or nested functions. You don't need to know why yet — just recognize the pattern.</p>
+
+    <h2 class="section-head"><code class="inline">useEffect</code> — running code in response to a change</h2>
+    <pre><code><span class="tok-kw">function</span> <span class="tok-fn">UserProfile</span>({ userId }) {
+  <span class="tok-kw">const</span> [user, setUser] = useState(<span class="tok-kw">null</span>);
+
+  useEffect(() =&gt; {
+    <span class="tok-kw">async function</span> <span class="tok-fn">loadUser</span>() {              <span class="tok-com">// async/await, Module 04</span>
+      <span class="tok-kw">const</span> res = <span class="tok-kw">await</span> fetch(<span class="tok-str">`/api/users/${userId}`</span>); <span class="tok-com">// template literal, Module 03</span>
+      <span class="tok-kw">const</span> data = <span class="tok-kw">await</span> res.json();
+      setUser(data);
+    }
+    loadUser();
+  }, [userId]);                                    <span class="tok-com">// re-run this effect whenever userId changes</span>
+
+  <span class="tok-kw">return</span> user ? &lt;p&gt;{user.name}&lt;/p&gt; : &lt;p&gt;Loading...&lt;/p&gt;;  <span class="tok-com">// ternary, Module 03</span>
+}</code></pre>
+    <p><code class="inline">useEffect</code> lets a component do something outside of just rendering UI — commonly, fetching data when it first appears, or whenever a specific value changes. The array at the end (<code class="inline">[userId]</code>) is the "dependency list" — it tells React exactly which values, when changed, should cause the effect to run again. An empty array (<code class="inline">[]</code>) means "only run this once, when the component first appears."</p>
+
+    <div class="box good">
+      <div class="box-label">Why this page matters</div>
+      <p>You are not expected to write a <code class="inline">useEffect</code> from scratch yet. The goal is purely recognition: when a real tutorial says "hook" or shows <code class="inline">useEffect</code>, you'll already have a rough shape for what it's doing instead of encountering it cold.</p>
+    </div>
+
+    <div class="page-footer"><span>11b · events, hooks &amp; effects</span><span>page 14 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 12 ============ -->
+<section class="page" id="m12">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 12</span></div>
+
+    <span class="module-badge">MODULE 12</span>
+    <h1 class="module-title">Common Beginner Pitfalls</h1>
+    <p class="module-sub">Knowing these in advance turns confusing errors into "oh, I know what this is."</p>
+
+    <div class="box pitfall">
+      <div class="box-label">Pitfall 1 — mutating state directly</div>
+      <p>Calling <code class="inline">list.push(item)</code> on state won't trigger a re-render. Always create a new array/object instead, e.g. <code class="inline">setList([...list, item])</code>.</p>
+    </div>
+
+    <div class="box pitfall">
+      <div class="box-label">Pitfall 2 — forgetting the "key" prop in lists</div>
+      <p>Rendering a list with <code class="inline">.map()</code> and no <code class="inline">key</code> works but logs a warning, and can cause subtle bugs when items are added, removed, or reordered.</p>
+    </div>
+
+    <div class="box pitfall">
+      <div class="box-label">Pitfall 3 — confusing <code class="inline">=</code> and <code class="inline">===</code></div>
+      <p><code class="inline">=</code> assigns a value. <code class="inline">===</code> compares two values. Using one where you meant the other is one of the most common early JavaScript mistakes.</p>
+    </div>
+
+    <div class="box pitfall">
+      <div class="box-label">Pitfall 4 — expecting the screen to update after changing a plain variable</div>
+      <p>Only updating <strong>state</strong> (via something like <code class="inline">setCount</code>) triggers a re-render. Changing a normal variable does nothing visible — this is the imperative-vs-declarative gap from Module 05.</p>
+    </div>
+
+    <div class="box pitfall">
+      <div class="box-label">Pitfall 5 — <code class="inline">className</code> vs. <code class="inline">class</code></div>
+      <p>Writing <code class="inline">class="card"</code> in JSX won't throw an error, but it silently won't style anything the way you expect. JSX requires <code class="inline">className</code>.</p>
+    </div>
+
+    <div class="box pitfall">
+      <div class="box-label">Pitfall 6 — case sensitivity in component names</div>
+      <p>Component names must start with a capital letter (<code class="inline">&lt;Greeting /&gt;</code>), or React treats them as a plain HTML tag instead of your component.</p>
+    </div>
+
+    <div class="box pitfall">
+      <div class="box-label">Pitfall 7 — calling a function instead of passing it to an event</div>
+      <p>Writing <code class="inline">onClick={handleClick()}</code> runs the function immediately during render, not on click. Pass the function itself: <code class="inline">onClick={handleClick}</code>, or wrap it — <code class="inline">onClick={() =&gt; handleClick(id)}</code> — if it needs arguments. See Module 11b for the full explanation.</p>
+    </div>
+
+    <div class="box pitfall">
+      <div class="box-label">Pitfall 8 — a component that returns more than one root element</div>
+      <p>JSX requires exactly one outermost element (Module 10). Forgetting to wrap sibling elements in a <code class="inline">&lt;div&gt;</code> or a Fragment (<code class="inline">&lt;&gt;...&lt;/&gt;</code>) throws a syntax error that can look confusing the first time you see it.</p>
+    </div>
+
+    <div class="box good">
+      <div class="box-label">The pattern behind all eight</div>
+      <p>Almost every pitfall above traces back to one of three things: forgetting that JSX has small syntax differences from HTML, forgetting that React needs a "new" value (not a mutated old one) to notice a change, or confusing "pass a function" with "call a function."</p>
+    </div>
+
+    <div class="page-footer"><span>12 · common pitfalls</span><span>page 15 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 12b ============ -->
+<section class="page" id="m12b">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 12b</span></div>
+
+    <span class="module-badge">MODULE 12B</span>
+    <h1 class="module-title">How To Read An Error Message</h1>
+    <p class="module-sub">Errors aren't a sign you've failed — they're the computer telling you exactly what's wrong. Learning to read them is a superpower.</p>
+
+    <h2 class="section-head">The single most important beginner skill</h2>
+    <div class="box info">
+      <div class="box-label">Mental model</div>
+      <p>An error message is not an insult. It's the program pausing to tell you, in words, roughly what went wrong and roughly where. The single biggest jump in productivity for any beginner is learning to actually read the message instead of panicking and undoing everything.</p>
+    </div>
+
+    <h2 class="section-head">Anatomy of a typical browser console error</h2>
+    <pre><code><span class="tok-com">// Uncaught TypeError: Cannot read properties of undefined (reading 'name')
+//     at Greeting (App.js:4:20)</span>
+
+<span class="tok-com">// how to read it, piece by piece:
+// "TypeError"              → the category of mistake
+// "Cannot read properties of undefined" → you tried to access something
+//                              on a value that turned out to be undefined
+// "(reading 'name')"       → specifically, you tried to read ".name"
+// "at Greeting (App.js:4:20)" → WHERE: the Greeting component,
+//                              in App.js, line 4</span></code></pre>
+    <p>That single error tells you almost everything: something is <code class="inline">undefined</code> when you expected it to be an object, you were trying to read its <code class="inline">.name</code> field, and it happened on line 4 of a component called <code class="inline">Greeting</code>. That's usually enough to go straight to the fix — often a missing prop, or data that hasn't loaded yet (see Module 11b's <code class="inline">useEffect</code> example, which handles exactly this with a loading state).</p>
+
+    <h2 class="section-head">Common error types you'll meet early</h2>
+    <table>
+      <thead><tr><th>Error type</th><th>Usually means</th></tr></thead>
+      <tbody>
+        <tr><td><code class="inline">SyntaxError</code></td><td>The code isn't valid JavaScript/JSX — often a missing bracket, quote, or comma.</td></tr>
+        <tr><td><code class="inline">TypeError</code></td><td>You tried to do something with a value of the wrong type — very often "undefined" where an object was expected.</td></tr>
+        <tr><td><code class="inline">ReferenceError</code></td><td>You used a variable or function name that doesn't exist — often a typo, or something used before it was defined.</td></tr>
+        <tr><td>Warning: Each child... needs a unique "key" prop</td><td>Not a crash — just a reminder about the <code class="inline">key</code> concept from Module 04 and Module 10.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="section-head">A simple debugging routine</h2>
+    <div class="flow">
+      <span class="step-num">1</span><span>Read the error type and message first</span>
+      <span class="sep">→</span>
+      <span class="step-num">2</span><span>Find the file and line number it points to</span>
+      <span class="sep">→</span>
+      <span class="step-num">3</span><span>Add a <code class="inline">console.log()</code> just before that line to inspect the actual values</span>
+      <span class="sep">→</span>
+      <span class="step-num">4</span><span>Compare what you expected vs. what you actually got</span>
+      <span class="sep">→</span>
+      <span class="step-num">5</span><span>If still stuck, paste the exact error message into a search engine — you are very rarely the first person to see it</span>
+    </div>
+
+    <div class="box good">
+      <div class="box-label">Good enough for now</div>
+      <p>You don't need to recognize every error type by name. You just need the habit: read it, don't panic, find the line, check your assumptions there. This single habit will make you faster than almost any other single skill in this guide.</p>
+    </div>
+
+    <div class="page-footer"><span>12b · reading error messages</span><span>page 16 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 13 (glossary) ============ -->
+<section class="page" id="m13">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 13</span></div>
+
+    <span class="module-badge">MODULE 13</span>
+    <h1 class="module-title">Glossary — Every Term, In One Place</h1>
+    <p class="module-sub">Forgot what a word means? It's here. Alphabetical, plain-English, one sentence each.</p>
+
+    <h2 class="section-head">A – F</h2>
+    <table>
+      <tbody>
+        <tr><td style="white-space:nowrap;"><code class="inline">async/await</code></td><td>Syntax for writing code that waits for a slow operation (like a server request) as if it were instant. Module 04.</td></tr>
+        <tr><td style="white-space:nowrap;">Client</td><td>The browser, running on the user's own device. Module 01.</td></tr>
+        <tr><td style="white-space:nowrap;">Component</td><td>A JavaScript function that returns JSX — the basic building block of a React app. Module 11.</td></tr>
+        <tr><td style="white-space:nowrap;">Declarative</td><td>Describing the desired result and letting something else figure out the steps, as opposed to imperative. Module 05.</td></tr>
+        <tr><td style="white-space:nowrap;">Destructuring</td><td>Pulling values out of an object or array into individual variables in one line. Module 03.</td></tr>
+        <tr><td style="white-space:nowrap;">DOM</td><td>"Document Object Model" — the browser's live, in-memory tree of a page's elements. Module 05.</td></tr>
+        <tr><td style="white-space:nowrap;">Event</td><td>Something the user does — a click, a keystroke, a form submission. Module 11b.</td></tr>
+        <tr><td style="white-space:nowrap;">Fragment</td><td>An invisible JSX wrapper (<code class="inline">&lt;&gt;...&lt;/&gt;</code>) used when you need one root element but don't want an extra <code class="inline">div</code>. Module 10.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="section-head">G – N</h2>
+    <table>
+      <tbody>
+        <tr><td style="white-space:nowrap;">Git</td><td>A program that tracks changes to your code over time via saved checkpoints called commits. Module 09.</td></tr>
+        <tr><td style="white-space:nowrap;">GitHub</td><td>A website that hosts Git repositories online. Module 09.</td></tr>
+        <tr><td style="white-space:nowrap;">Hook</td><td>A special React function, always starting with "use," that gives a component access to features like state. Module 11b.</td></tr>
+        <tr><td style="white-space:nowrap;">Imperative</td><td>Giving exact step-by-step instructions, as opposed to declarative. Module 05.</td></tr>
+        <tr><td style="white-space:nowrap;">JSX</td><td>HTML-like syntax written directly inside JavaScript, converted to plain JS before running. Module 10.</td></tr>
+        <tr><td style="white-space:nowrap;">Key</td><td>A unique identifier React needs on each item when rendering a list with <code class="inline">.map()</code>. Module 04.</td></tr>
+        <tr><td style="white-space:nowrap;">Mutating</td><td>Changing a value in place, instead of creating a new one — something React state must avoid. Module 04.</td></tr>
+        <tr><td style="white-space:nowrap;">Node.js</td><td>A program that lets JavaScript run on your own computer, outside a browser. Module 08.</td></tr>
+        <tr><td style="white-space:nowrap;">npm</td><td>"Node Package Manager" — installs and manages code libraries your project depends on. Module 08.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="section-head">P – Z</h2>
+    <table>
+      <tbody>
+        <tr><td style="white-space:nowrap;">Promise</td><td>A JavaScript representation of "a value that will exist eventually," used for anything slow like a network request. Module 04.</td></tr>
+        <tr><td style="white-space:nowrap;">Props</td><td>Read-only data passed from a parent component into a child, like function arguments. Module 11.</td></tr>
+        <tr><td style="white-space:nowrap;">Re-render</td><td>React updating the screen automatically after a piece of state changes. Module 05, Module 11.</td></tr>
+        <tr><td style="white-space:nowrap;">Repository ("repo")</td><td>A project folder that Git is tracking the history of. Module 09.</td></tr>
+        <tr><td style="white-space:nowrap;">Server</td><td>A computer elsewhere that sends data or files when your browser asks. Module 01.</td></tr>
+        <tr><td style="white-space:nowrap;">Spread ( <code class="inline">...</code> )</td><td>Syntax that expands an array or object into individual elements, often used to copy-and-modify without mutating. Module 03.</td></tr>
+        <tr><td style="white-space:nowrap;">State</td><td>Data a component owns, can update, and that triggers a re-render when changed. Module 11.</td></tr>
+        <tr><td style="white-space:nowrap;">Template literal</td><td>A backtick-quoted string that can embed live variables using <code class="inline">${ }</code>. Module 03.</td></tr>
+        <tr><td style="white-space:nowrap;">Ternary</td><td>A one-line conditional: <code class="inline">condition ? ifTrue : ifFalse</code>. Module 03.</td></tr>
+        <tr><td style="white-space:nowrap;">Truthy / falsy</td><td>Every value's behavior when treated as a condition; only six specific values are falsy. Module 02.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="box good">
+      <div class="box-label">How to use this page</div>
+      <p>You don't need to memorize this list. It exists so that when a real tutorial later uses a term you've half-forgotten, you can come back here for a one-sentence refresher instead of getting stuck.</p>
+    </div>
+
+    <div class="page-footer"><span>13 · glossary</span><span>page 17 / 18</span></div>
+  </div>
+</section>
+
+<!-- ============ MODULE 14 ============ -->
+<section class="page" id="m14">
+  <div class="page-inner">
+    <div class="page-header"><span class="site">getting ready for react &amp; next.js</span><span class="modnum">module 14</span></div>
+
+    <span class="module-badge">MODULE 14</span>
+    <h1 class="module-title">Readiness Checklist &amp; Where To Go Next</h1>
+    <p class="module-sub">If you can honestly check most of these, you're ready to start a React or Next.js tutorial.</p>
+
+    <div class="checklist-cols">
+      <div>
+        <div class="check-group">
+          <h3>JavaScript</h3>
+          <div class="check-item"><span class="check-box"></span>I know <code class="inline">let</code> vs <code class="inline">const</code></div>
+          <div class="check-item"><span class="check-box"></span>I can write an arrow function</div>
+          <div class="check-item"><span class="check-box"></span>I understand objects &amp; arrays</div>
+          <div class="check-item"><span class="check-box"></span>I can use <code class="inline">.map()</code> and <code class="inline">.filter()</code></div>
+          <div class="check-item"><span class="check-box"></span>I can destructure an object</div>
+          <div class="check-item"><span class="check-box"></span>I understand truthy/falsy</div>
+          <div class="check-item"><span class="check-box"></span>I can read <code class="inline">async/await</code></div>
+        </div>
+        <div class="check-group">
+          <h3>Web fundamentals</h3>
+          <div class="check-item"><span class="check-box"></span>I know common HTML tags</div>
+          <div class="check-item"><span class="check-box"></span>I know basic CSS (flexbox, box model)</div>
+          <div class="check-item"><span class="check-box"></span>I understand client vs. server</div>
+        </div>
+      </div>
+      <div>
+        <div class="check-group">
+          <h3>Tooling</h3>
+          <div class="check-item"><span class="check-box"></span>I've installed Node.js</div>
+          <div class="check-item"><span class="check-box"></span>I've run an <code class="inline">npm install</code></div>
+          <div class="check-item"><span class="check-box"></span>I'm comfortable in a terminal</div>
+          <div class="check-item"><span class="check-box"></span>I know <code class="inline">git clone/add/commit/push</code></div>
+        </div>
+        <div class="check-group">
+          <h3>Mental model</h3>
+          <div class="check-item"><span class="check-box"></span>I understand the DOM in one sentence</div>
+          <div class="check-item"><span class="check-box"></span>I understand "declarative" vs. "imperative"</div>
+          <div class="check-item"><span class="check-box"></span>JSX curly braces feel familiar, not scary</div>
+          <div class="check-item"><span class="check-box"></span>I know what props and state each mean, and how they differ</div>
+          <div class="check-item"><span class="check-box"></span>I can read an error message without panicking</div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-head">Recommended path from here</h2>
+    <div class="path-steps">
+      <div class="path-step"><span class="step-num">1</span>Install Node.js &amp; a code editor (Module 08b)</div>
+      <span class="path-arrow">→</span>
+      <div class="path-step"><span class="step-num">2</span>Run <code class="inline">npx create-next-app@latest</code></div>
+      <span class="path-arrow">→</span>
+      <div class="path-step"><span class="step-num">3</span>Open the official React "Learn" tutorial</div>
+      <span class="path-arrow">→</span>
+      <div class="path-step"><span class="step-num">4</span>Build one small project (a to-do list is the classic first choice)</div>
+    </div>
+
+    <h2 class="section-head">What that first command actually does</h2>
+    <pre><code>$ npx create-next-app@latest my-first-app
+<span class="tok-com"># "npx" runs a package without permanently installing it first
+# "create-next-app" is an official tool that generates a working
+#   Next.js project for you — folders, package.json, and all
+# "my-first-app" is just the name of the folder it will create</span>
+
+$ cd my-first-app       <span class="tok-com"># Module 08 — move into the new folder</span>
+$ npm run dev            <span class="tok-com"># Module 08 — start the local dev server</span>
+<span class="tok-com"># then open http://localhost:3000 in your browser to see it running</span></code></pre>
+    <p>That single command generates a real, working project using every concept covered in this guide: a <code class="inline">package.json</code> (Module 08), a Git repository ready to go (Module 09), and a folder of components written in JSX (Module 10) using props and state (Module 11).</p>
+
+    <div class="box good">
+      <div class="box-label">You're ready when</div>
+      <p>You don't need to feel like an expert in any module — just comfortable enough that new React syntax feels like a variation on something familiar, not a foreign language. If a term ever slips your mind mid-tutorial, Module 13's glossary is one scroll away.</p>
+    </div>
+
+    <div class="final-terminal">
+      <div class="prompt-line"><span class="user">visitor@localhost</span> <span class="path">~</span> % echo "ready to build"</div>
+      <div class="out">ready to build</div>
+    </div>
+
+    <div class="page-footer"><span>14 · checklist &amp; next steps</span><span>page 18 / 18</span></div>
+  </div>
+</section>
+
+<script>
+  // build rail nav dots, one per page section
+  const sections = document.querySelectorAll('.page');
+  const rail = document.getElementById('railnav');
+  sections.forEach(sec => {
+    const a = document.createElement('a');
+    a.href = '#' + sec.id;
+    a.title = sec.id;
+    rail.appendChild(a);
+  });
+  const dots = rail.querySelectorAll('a');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const idx = Array.from(sections).indexOf(entry.target);
+        dots.forEach(d => d.classList.remove('active'));
+        if (dots[idx]) dots[idx].classList.add('active');
+      }
+    });
+  }, { threshold: 0.4 });
+  sections.forEach(sec => io.observe(sec));
+</script>
+
+</body>
+</html>
